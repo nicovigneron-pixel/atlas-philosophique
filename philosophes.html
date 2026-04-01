@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Atlas Philosophique</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0f0e0c;--bg2:#0c0b09;--bg3:#141310;--bg4:#1a1915;
+  --border:#2a2820;--border2:#3a3828;
+  --text:#e8e0cc;--text2:#b8aa92;--text3:#8a7d66;--text4:#6a5e4a;--text5:#4a4030;--text6:#3a3028;
+}
+body{background:var(--bg);color:var(--text);font-family:'Cormorant Garamond',Georgia,serif;min-height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+#header{border-bottom:1px solid var(--border);padding:14px 22px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:100;}
+#header-left{display:flex;align-items:baseline;gap:12px;}
+.atlas-label{font-size:10px;letter-spacing:.26em;color:var(--text5);text-transform:uppercase;font-family:'Cinzel',serif;}
+#header h1{font-size:19px;font-weight:400;color:var(--text);font-family:'Cinzel',serif;letter-spacing:.05em;}
+#count{font-size:11px;color:var(--text6);}
+#header-right{display:flex;gap:6px;flex-wrap:wrap;}
+.nav-btn{background:none;border:1px solid #1c1b18;border-radius:4px;padding:6px 13px;cursor:pointer;color:var(--text5);font-family:'Cormorant Garamond',serif;font-size:13px;transition:all .15s;}
+.nav-btn.active{background:#1e1d19;border-color:var(--border2);color:var(--text);}
+.nav-btn:hover{color:var(--text2);}
+.add-btn{background:#1a1f1a;border:1px solid #2a3828;border-radius:4px;padding:6px 13px;cursor:pointer;color:#6a9a6a;font-family:'Cormorant Garamond',serif;font-size:13px;}
+
+/* LAYOUT */
+#app{display:flex;flex:1;overflow:hidden;height:calc(100vh - 57px);}
+
+/* SIDEBAR */
+#sidebar{width:215px;border-right:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;}
+#sidebar-filters{padding:10px 10px 6px;}
+#search{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:6px 9px;color:var(--text2);font-size:12px;font-family:inherit;outline:none;}
+#courant-filter{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:5px 8px;color:var(--text4);font-size:11px;font-family:inherit;margin-top:5px;cursor:pointer;outline:none;}
+#philo-list{overflow-y:auto;flex:1;}
+.philo-item{width:100%;background:none;border:none;border-left:3px solid transparent;padding:10px 13px;text-align:left;cursor:pointer;display:block;transition:all .1s;}
+.philo-item.active{background:#191816;}
+.philo-item .pname{font-size:13px;color:#8a7f6a;font-family:'Cormorant Garamond',serif;}
+.philo-item.active .pname{color:var(--text);font-weight:600;}
+.philo-item .pyear{font-size:10px;color:var(--text6);margin-top:2px;}
+
+/* MAIN */
+#main{flex:1;overflow-y:auto;padding:24px 30px;}
+#actions{display:flex;justify-content:flex-end;gap:7px;margin-bottom:14px;}
+.edit-btn{background:none;border:1px solid var(--border);border-radius:4px;color:var(--text4);cursor:pointer;padding:5px 13px;font-family:inherit;font-size:11.5px;}
+.del-btn{background:none;border:1px solid #3a1e1e;border-radius:4px;color:#6a3a3a;cursor:pointer;padding:5px 13px;font-family:inherit;font-size:11.5px;}
+
+/* FICHE */
+#fiche-header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:22px;}
+#fiche-name{font-size:27px;font-weight:400;color:var(--text);font-family:'Cinzel',serif;letter-spacing:.02em;}
+#fiche-meta{display:flex;gap:18px;margin-top:8px;flex-wrap:wrap;}
+.fiche-meta-item{font-size:12.5px;color:var(--text4);}
+.badge{border-radius:20px;padding:4px 12px;font-size:11px;letter-spacing:.06em;white-space:nowrap;font-family:'Cinzel',serif;}
+
+/* TABS */
+#tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:22px;}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:8px 18px;cursor:pointer;font-size:12.5px;color:var(--text5);margin-bottom:-1px;font-family:'Cormorant Garamond',serif;letter-spacing:.05em;transition:color .15s;}
+.tab-btn.active{color:var(--text);}
+
+/* CONTENT */
+#bio-content{max-width:660px;font-size:14.5px;color:var(--text2);line-height:1.85;font-style:italic;}
+#oeuvres-list{display:flex;flex-direction:column;gap:8px;max-width:660px;}
+.oeuvre-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;}
+.oeuvre-num{font-size:11px;font-weight:700;min-width:22px;font-family:'Cinzel',serif;}
+.oeuvre-title{font-size:13.5px;color:var(--text2);font-style:italic;}
+#concepts-list{display:flex;flex-direction:column;gap:10px;max-width:700px;}
+.concept-card{background:#121210;border:1px solid var(--border);border-radius:0 4px 4px 0;padding:13px 17px;cursor:pointer;transition:background .1s;}
+.concept-header{display:flex;justify-content:space-between;align-items:center;}
+.concept-terme{font-size:14px;color:var(--text);font-weight:600;font-family:'Cinzel',serif;letter-spacing:.02em;}
+.concept-toggle{color:var(--text5);font-size:18px;line-height:1;}
+.concept-def{font-size:13.5px;color:var(--text3);line-height:1.78;margin-top:10px;display:none;}
+.concept-card.open .concept-def{display:block;}
+
+/* COMPARE */
+#compare-selects{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;}
+.compare-select{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:8px 10px;font-size:13.5px;font-family:'Cormorant Garamond',serif;outline:none;cursor:pointer;}
+#compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.compare-card{background:#121210;border:1px solid var(--border);border-radius:4px;padding:18px;}
+.compare-name{font-size:18px;font-weight:400;color:var(--text);margin-bottom:6px;font-family:'Cinzel',serif;}
+.compare-meta{font-size:11px;color:var(--text4);margin-bottom:2px;}
+.compare-bio{font-size:13px;color:var(--text3);line-height:1.7;font-style:italic;margin:14px 0;}
+.compare-concepts-title{font-size:10.5px;color:var(--text5);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;font-family:'Cinzel',serif;}
+.compare-concept{margin-bottom:8px;padding:9px 12px;background:var(--bg);border-radius:0 3px 3px 0;}
+.compare-concept-terme{font-size:12px;color:var(--text);font-weight:600;}
+.compare-concept-def{font-size:11px;color:#7a6e58;margin-top:3px;line-height:1.6;}
+
+/* CHRONO */
+#chrono-title{font-size:17px;font-weight:400;color:var(--text);margin-bottom:20px;font-family:'Cinzel',serif;}
+#chrono-wrap{overflow-x:auto;padding-bottom:12px;}
+#chrono-inner{min-width:700px;position:relative;padding-top:30px;}
+#chrono-axis{position:relative;height:1px;background:var(--border);margin-bottom:18px;}
+.chrono-tick{position:absolute;top:-22px;transform:translateX(-50%);text-align:center;}
+.chrono-tick-label{font-size:10px;color:var(--text5);white-space:nowrap;}
+.chrono-tick-line{width:1px;height:22px;background:var(--border);margin:2px auto 0;}
+#chrono-bars{display:flex;flex-direction:column;gap:7px;}
+.chrono-row{position:relative;height:28px;}
+.chrono-bar{position:absolute;height:100%;border-radius:3px;display:flex;align-items:center;cursor:pointer;overflow:hidden;transition:opacity .15s;}
+.chrono-bar:hover{opacity:.8;}
+.chrono-bar-label{font-size:11px;font-weight:600;white-space:nowrap;padding:0 8px;overflow:hidden;text-overflow:ellipsis;font-family:'Cinzel',serif;}
+#chrono-hint{margin-top:16px;font-size:11px;color:var(--text6);font-style:italic;}
+
+/* FULL VIEW (non-fiche) */
+#full-view{flex:1;padding:28px;overflow-y:auto;}
+
+/* MODAL */
+#modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;display:none;align-items:center;justify-content:center;}
+#modal-overlay.open{display:flex;}
+#modal{background:var(--bg);border:1px solid var(--border);border-radius:8px;width:min(640px,96vw);max-height:90vh;overflow-y:auto;padding:26px;}
+#modal-title{font-size:17px;font-weight:400;color:var(--text);font-family:'Cinzel',serif;margin-bottom:20px;}
+#modal-close{background:none;border:none;color:var(--text4);font-size:22px;cursor:pointer;float:right;margin-top:-4px;}
+.field{margin-bottom:12px;}
+.field label{display:block;font-size:10.5px;color:var(--text4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;font-family:'Cinzel',serif;}
+.field input,.field textarea{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:8px 10px;color:var(--text2);font-family:'Cormorant Garamond',serif;font-size:13px;outline:none;resize:vertical;box-sizing:border-box;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+#oeuvres-fields,.concept-fields-wrap{margin-bottom:14px;}
+.oeuvre-row{display:flex;gap:8px;margin-bottom:6px;}
+.oeuvre-row input{flex:1;background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:7px 10px;color:var(--text2);font-family:inherit;font-size:13px;outline:none;}
+.remove-btn{background:none;border:1px solid var(--border);border-radius:4px;color:var(--text4);cursor:pointer;padding:0 10px;flex-shrink:0;font-size:16px;}
+.concept-block{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:8px;}
+.concept-block input,.concept-block textarea{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:4px;padding:7px 10px;color:var(--text2);font-family:inherit;font-size:13px;outline:none;resize:vertical;box-sizing:border-box;margin-bottom:6px;}
+.add-sub-btn{background:none;border:1px dashed var(--border);border-radius:4px;color:var(--text4);cursor:pointer;padding:6px 14px;font-size:12px;margin-top:2px;font-family:inherit;}
+.del-concept-btn{background:none;border:none;color:#6a3a3a;cursor:pointer;font-size:11px;margin-top:4px;font-family:inherit;}
+#color-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+#color-picker{background:none;border:1px solid var(--border);border-radius:4px;width:52px;height:34px;cursor:pointer;}
+#modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;}
+.cancel-btn{background:none;border:1px solid var(--border);border-radius:4px;color:var(--text4);cursor:pointer;padding:9px 18px;font-family:inherit;font-size:13px;}
+.save-btn{border-radius:4px;cursor:pointer;padding:9px 20px;font-family:inherit;font-size:13px;font-weight:600;}
+
+/* EMPTY */
+#empty{color:var(--text6);font-size:13.5px;text-align:center;margin-top:70px;font-style:italic;}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  #sidebar{width:160px;}
+  #main{padding:16px;}
+  #compare-grid,#compare-selects{grid-template-columns:1fr;}
+  #fiche-name{font-size:20px;}
+}
+@media(max-width:500px){
+  #app{flex-direction:column;}
+  #sidebar{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border);}
+  #philo-list{display:flex;flex-direction:row;overflow-x:auto;overflow-y:hidden;}
+  .philo-item{border-left:none;border-bottom:3px solid transparent;min-width:120px;padding:8px 10px;}
+  .philo-item.active{border-bottom-color:inherit;}
+  #sidebar-filters{display:flex;gap:6px;padding:8px;}
+  #search,#courant-filter{margin-top:0;}
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-left">
+    <span class="atlas-label">Atlas</span>
+    <h1>Fiches Philosophiques</h1>
+    <span id="count"></span>
+  </div>
+  <div id="header-right">
+    <button class="nav-btn active" onclick="setView('fiches')">📋 Fiches</button>
+    <button class="nav-btn" onclick="setView('comparer')">⚖️ Comparer</button>
+    <button class="nav-btn" onclick="setView('chrono')">📅 Chronologie</button>
+    <button class="add-btn" onclick="openModal(null)">+ Ajouter</button>
+  </div>
+</div>
+
+<div id="app">
+  <div id="sidebar">
+    <div id="sidebar-filters">
+      <input id="search" placeholder="Rechercher…" oninput="renderList()"/>
+      <select id="courant-filter" onchange="renderList()"><option value="Tous">Tous les courants</option></select>
+    </div>
+    <div id="philo-list"></div>
+  </div>
+  <div id="main" style="display:flex;flex-direction:column;">
+    <div id="actions">
+      <button class="edit-btn" onclick="openModal(selected)">✏️ Modifier</button>
+      <button class="del-btn" onclick="deleteSelected()">🗑 Supprimer</button>
+    </div>
+    <div id="fiche-header">
+      <div>
+        <div id="fiche-name"></div>
+        <div id="fiche-meta"></div>
+      </div>
+      <div id="fiche-badge"></div>
+    </div>
+    <div id="tabs">
+      <button class="tab-btn active" onclick="setTab('bio')">Biographie</button>
+      <button class="tab-btn" onclick="setTab('oeuvres')">Œuvres</button>
+      <button class="tab-btn" onclick="setTab('concepts')">Concepts</button>
+    </div>
+    <div id="tab-content"></div>
+  </div>
+  <div id="full-view" style="display:none;"></div>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <button id="modal-close" onclick="closeModal()">×</button>
+    <div id="modal-title">Nouveau philosophe</div>
+    <div class="field"><label>Nom</label><input id="f-nom"/></div>
+    <div class="field"><label>Dates (affichage)</label><input id="f-dates" placeholder="ex: 1596 – 1650"/></div>
+    <div class="field"><label>Lieu</label><input id="f-lieu"/></div>
+    <div class="field"><label>Courant philosophique</label><input id="f-courant" placeholder="ex: Rationalisme / Dualisme"/></div>
+    <div class="field-row">
+      <div class="field"><label>Naissance (négatif = av. J.-C.)</label><input id="f-naissance" type="number"/></div>
+      <div class="field"><label>Mort (année)</label><input id="f-mort" type="number"/></div>
+    </div>
+    <div id="color-row">
+      <label style="font-size:10.5px;color:var(--text4);letter-spacing:.08em;text-transform:uppercase;font-family:'Cinzel',serif;">Couleur</label>
+      <input type="color" id="color-picker" value="#4A6FA5"/>
+    </div>
+    <div class="field"><label>Biographie</label><textarea id="f-bio" rows="3"></textarea></div>
+    <div>
+      <label style="display:block;font-size:10.5px;color:var(--text4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;font-family:'Cinzel',serif;">Œuvres</label>
+      <div id="oeuvres-fields"></div>
+      <button class="add-sub-btn" onclick="addOeuvre()">+ Œuvre</button>
+    </div>
+    <br/>
+    <div>
+      <label style="display:block;font-size:10.5px;color:var(--text4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px;font-family:'Cinzel',serif;">Concepts clés</label>
+      <div id="concepts-fields"></div>
+      <button class="add-sub-btn" onclick="addConcept()">+ Concept</button>
+    </div>
+    <div id="modal-actions">
+      <button class="cancel-btn" onclick="closeModal()">Annuler</button>
+      <button class="save-btn" id="save-btn" onclick="savePhilosopher()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const DEFAULT_DATA = [
+  {id:1,nom:"Platon",dates:"v. 428 – v. 348 av. J.-C.",naissance:-428,mort:-348,lieu:"Athènes, Grèce",courant:"Idéalisme",couleur:"#4A6FA5",biographie:"Élève de Socrate, fondateur de l'Académie. Issu d'une famille aristocratique, la mort de Socrate (399 av. J.-C.) orienta définitivement sa pensée vers la politique et l'éthique. Voyagea en Sicile, où ses ambitions politiques échouèrent.",oeuvres:["La République","Le Banquet","Phédon","Ménon","Phèdre","Timée"],concepts:[{terme:"Théorie des Idées",def:"Les objets sensibles ne sont que copies imparfaites de Formes idéales et éternelles (le Beau en soi, le Juste en soi). La réalité véritable est intelligible, non sensible."},{terme:"Allégorie de la caverne",def:"Les hommes sont comme des prisonniers qui prennent des ombres pour la réalité. La philosophie est la sortie vers la lumière du Vrai."},{terme:"Réminiscence (anamnèse)",def:"L'âme a connu les Idées avant la naissance. Apprendre, c'est se souvenir."},{terme:"Tripartition de l'âme",def:"L'âme se divise en raison (logos), ardeur (thumos) et désir (épithumia), correspondant aux classes de la cité idéale."}]},
+  {id:2,nom:"Épicure",dates:"341 – 270 av. J.-C.",naissance:-341,mort:-270,lieu:"Samos → Athènes",courant:"Épicurisme / Hédonisme rationnel",couleur:"#5A8A5A",biographie:"Né à Samos de parents athéniens. Fonde à Athènes le Jardin (Kêpos), communauté philosophique ouverte aux femmes et aux esclaves. Souffre toute sa vie de maladies douloureuses mais maintient une sérénité exemplaire. La quasi-totalité de son œuvre est perdue.",oeuvres:["Lettre à Ménécée","Lettre à Hérodote","Lettre à Pythoclès","Maximes capitales","Sentences vaticanes"],concepts:[{terme:"Ataraxie",def:"Tranquillité de l'âme, absence de trouble. But suprême de la vie philosophique. Elle s'obtient en distinguant les désirs naturels et nécessaires des désirs vains."},{terme:"Aponie",def:"Absence de douleur corporelle, condition nécessaire du bonheur. Le plaisir épicurien est essentiellement négatif : suppression de la souffrance plutôt que recherche d'intensité."},{terme:"Tétrapharmakon",def:"Le quadruple remède : Dieu ne fait pas peur, la mort n'est rien, le bien est facile à obtenir, le mal est facile à supporter."},{terme:"Amitié (philia)",def:"La plus grande des vertus pour une vie heureuse. Le Jardin était une communauté d'amis. L'amitié se cultive pour elle-même, non par intérêt."}]},
+  {id:3,nom:"Plotin",dates:"v. 205 – v. 270",naissance:205,mort:270,lieu:"Lycopolis (Égypte) → Rome",courant:"Néoplatonisme / Mysticisme",couleur:"#8B6914",biographie:"Né en Égypte, étudie à Alexandrie auprès d'Ammonios Saccas. S'installe à Rome où il tient école pendant des années. Son disciple Porphyre rassemble ses écrits en six Ennéades après sa mort.",oeuvres:["Les Ennéades (éd. Porphyre)","Sur le Beau (Ennéade I, 6)","Sur l'Intellect (Ennéade V)","Sur les genres de l'être"],concepts:[{terme:"L'Un",def:"Principe absolument premier, au-delà de l'être et de la pensée. Tout procède de lui par émanation, comme la lumière du soleil sans que le soleil diminue."},{terme:"Émanation (procession)",def:"De l'Un procède l'Intellect (Noûs), de l'Intellect procède l'Âme, de l'Âme procède la Matière. Chaque niveau aspire à remonter vers l'Un."},{terme:"La Triade : Un – Intellect – Âme",def:"Trois hypostases constituant la réalité. L'Intellect est le monde des Idées platoniciennes en acte de penser. L'Âme génère le monde sensible."},{terme:"Retour (conversion) à l'Un",def:"L'âme humaine peut remonter vers l'Un par la philosophie et l'ascèse. L'union mystique (henosis) est l'expérience du retour à l'Un."}]},
+  {id:4,nom:"Michel de Montaigne",dates:"1533 – 1592",naissance:1533,mort:1592,lieu:"Périgord, France",courant:"Humanisme / Scepticisme",couleur:"#8B5E3C",biographie:"Né au château de Montaigne en Périgord. Études de droit, conseiller au parlement de Bordeaux. Ami de La Boétie dont la mort le marque profondément. Se retire dans sa tour-bibliothèque à 38 ans pour écrire les Essais. Maire de Bordeaux (1581-1585).",oeuvres:["Les Essais (3 livres, 1580-1588)","Journal de voyage","La Servitude volontaire (éd. de La Boétie)"],concepts:[{terme:"Que sais-je ?",def:"Devise de Montaigne, expression de son scepticisme méthodique. Non pas nihilisme, mais suspension du jugement face aux certitudes dogmatiques."},{terme:"L'essai comme forme de pensée",def:"Invente le genre de l'essai : écriture du moi, pensée en mouvement, tâtonnante et contradictoire. Écrire, c'est se peindre soi-même pour mieux se connaître."},{terme:"La coutume et le relativisme culturel",def:"Ce qu'on tient pour naturel est souvent affaire de coutume. Les cannibales ne sont pas barbares : nous le sommes autant qu'eux."},{terme:"Vivre à propos (le présent)",def:"La sagesse montaignienne est un art de vivre dans le présent, sans se projeter dans un au-delà illusoire. La philosophie comme exercice de vie."}]},
+  {id:5,nom:"Blaise Pascal",dates:"1623 – 1662",naissance:1623,mort:1662,lieu:"Clermont-Ferrand → Paris → Port-Royal",courant:"Augustinisme / Jansénisme",couleur:"#4A3F6B",biographie:"Enfant prodige des mathématiques (théorème à 16 ans, première machine à calculer à 19 ans). Expérience mystique de la nuit du 23 novembre 1654. Se retire à Port-Royal. Combat les Jésuites dans les Provinciales. Meurt à 39 ans, épuisé par la maladie.",oeuvres:["Les Pensées (posthume, 1670)","Les Provinciales","Traité du vide","De l'esprit géométrique","Traité du triangle arithmétique"],concepts:[{terme:"Le roseau pensant",def:"L'homme est un roseau, la plus faible de la nature, mais un roseau pensant. Sa grandeur est d'être conscient de sa misère."},{terme:"Le pari",def:"Si Dieu existe et que vous croyez, vous gagnez tout. Si Dieu n'existe pas, vous ne perdez rien d'essentiel. La raison commande de parier pour Dieu."},{terme:"Les deux infinis",def:"L'homme est suspendu entre l'infiniment grand (l'univers) et l'infiniment petit (le néant). Cette disproportion révèle à la fois sa misère et sa grandeur."},{terme:"Le cœur et la raison",def:"Le cœur a ses raisons que la raison ne connaît point. Il existe une connaissance intuitive des premiers principes que la raison discursive ne peut fonder."},{terme:"Le divertissement",def:"Les hommes fuient la méditation de leur condition misérable dans les divertissements. La chasse est aimée non pour le lièvre mais pour l'oubli de soi."}]},
+  {id:6,nom:"René Descartes",dates:"1596 – 1650",naissance:1596,mort:1650,lieu:"La Haye-en-Touraine → Amsterdam → Stockholm",courant:"Rationalisme / Dualisme",couleur:"#2C6E49",biographie:"Mathématicien et philosophe français, père de la géométrie analytique. Formé chez les Jésuites à La Flèche. S'installe aux Pays-Bas pour la liberté intellectuelle. Meurt à Stockholm, appelé par la reine Christine.",oeuvres:["Méditations métaphysiques","Discours de la méthode","Principes de la philosophie","Les Passions de l'âme"],concepts:[{terme:"Cogito ergo sum",def:"Je pense, donc je suis : seule certitude irréductible après le doute hyperbolique. L'existence du sujet pensant est le fondement de toute connaissance."},{terme:"Doute méthodique",def:"Mettre en doute tout ce qui peut l'être afin de trouver un fondement indubitablement certain. Ce doute est une méthode, non un scepticisme définitif."},{terme:"Dualisme corps-âme",def:"L'homme est composé de deux substances radicalement distinctes : la res cogitans (chose pensante) et la res extensa (chose étendue, le corps)."},{terme:"Idées innées",def:"Certaines idées (Dieu, infini, figures géométriques) sont présentes dans l'esprit dès la naissance, indépendamment de l'expérience."}]},
+  {id:7,nom:"Baruch Spinoza",dates:"1632 – 1677",naissance:1632,mort:1677,lieu:"Amsterdam, Pays-Bas",courant:"Rationalisme / Monisme / Panthéisme",couleur:"#7B5EA7",biographie:"Fils de marchands juifs séfarades. Excommunié par la communauté juive d'Amsterdam à 23 ans. Vivait modestement en taillant des lentilles optiques. Figure de l'athéisme et de la tolérance pour ses contemporains.",oeuvres:["Éthique (more geometrico demonstrata)","Traité théologico-politique","Traité de la réforme de l'entendement"],concepts:[{terme:"Substance unique (Dieu-Nature)",def:"Il n'existe qu'une seule substance infinie, Dieu ou la Nature (Deus sive Natura). Tout ce qui existe est mode ou attribut de cette substance."},{terme:"Conatus",def:"Chaque être tend à persévérer dans son être. C'est l'essence même de toute chose, le désir fondamental."},{terme:"Déterminisme universel",def:"Tout ce qui arrive est nécessairement déterminé. La liberté n'est pas le libre arbitre, mais la compréhension des causes qui nous déterminent."},{terme:"Béatitude par la connaissance",def:"La connaissance du 3e genre (intuition intellectuelle) libère des passions tristes et conduit à la joie et à la liberté vraie."}]},
+  {id:8,nom:"Immanuel Kant",dates:"1724 – 1804",naissance:1724,mort:1804,lieu:"Königsberg, Prusse",courant:"Idéalisme transcendantal / Criticisme",couleur:"#B5451B",biographie:"N'a presque jamais quitté Königsberg. Professeur à l'université locale. Réveillé par la lecture de Hume de son sommeil dogmatique, il opère une révolution copernicienne en philosophie.",oeuvres:["Critique de la raison pure","Critique de la raison pratique","Critique de la faculté de juger","Fondements de la métaphysique des mœurs"],concepts:[{terme:"Révolution copernicienne",def:"Ce n'est pas notre connaissance qui se règle sur les objets, mais les objets qui se règlent sur les structures de notre connaissance (espace, temps, catégories)."},{terme:"Impératif catégorique",def:"Agis seulement selon la maxime qui fait que tu peux vouloir en même temps qu'elle devienne une loi universelle. Principe moral absolu, sans condition."},{terme:"Phénomène / Noumène",def:"Nous ne connaissons que les phénomènes (les choses telles qu'elles nous apparaissent), jamais les choses en soi (noumènes), inaccessibles à notre entendement."},{terme:"Autonomie de la volonté",def:"La liberté morale consiste à se donner soi-même sa propre loi, par la raison, indépendamment des penchants et des désirs."}]},
+  {id:9,nom:"G.W.F. Hegel",dates:"1770 – 1831",naissance:1770,mort:1831,lieu:"Stuttgart → Iéna → Berlin",courant:"Idéalisme absolu / Dialectique",couleur:"#1B6B8A",biographie:"Étudiant en théologie à Tübingen avec Schelling et Hölderlin. Enseigne à Iéna, puis à Berlin où il devient la figure dominante de la philosophie allemande. La Phénoménologie de l'Esprit est rédigée pendant la bataille d'Iéna (1807).",oeuvres:["Phénoménologie de l'Esprit","Science de la Logique","Principes de la philosophie du droit","Encyclopédie des sciences philosophiques"],concepts:[{terme:"Dialectique (Aufhebung)",def:"Le réel se développe par contradictions surmontées. Chaque moment est à la fois nié, conservé et élevé dans un moment supérieur (thèse → antithèse → synthèse)."},{terme:"Esprit absolu (Geist)",def:"La réalité est l'auto-déploiement de l'Esprit qui se réalise progressivement dans la nature, l'histoire et la conscience humaine."},{terme:"Le réel est rationnel",def:"L'histoire a une logique nécessaire : la réalisation progressive de la liberté. Ce qui advient exprime la raison à l'œuvre dans le monde."},{terme:"Maître et esclave",def:"La conscience de soi se constitue dans la lutte pour la reconnaissance. L'esclave, par le travail, développe une conscience que le maître ne peut atteindre."}]},
+  {id:10,nom:"Karl Marx",dates:"1818 – 1883",naissance:1818,mort:1883,lieu:"Trèves → Paris → Londres",courant:"Matérialisme dialectique / Marxisme",couleur:"#9B2020",biographie:"Né en Prusse rhénane dans une famille juive convertie. Journaliste, exilé de France puis de Belgique, rencontre Engels à Paris en 1844. Réfugié à Londres de 1849 jusqu'à sa mort.",oeuvres:["Le Capital (Das Kapital)","Manifeste du Parti communiste","L'Idéologie allemande","Manuscrits économico-philosophiques de 1844"],concepts:[{terme:"Matérialisme historique",def:"Ce ne sont pas les idées qui mènent l'histoire, mais les conditions matérielles de production. L'infrastructure économique détermine la superstructure idéologique."},{terme:"Lutte des classes",def:"L'histoire de toute société est l'histoire de luttes de classes. Bourgeoisie et prolétariat s'opposent structurellement."},{terme:"Plus-value",def:"Le capitaliste achète la force de travail à sa valeur de reproduction, mais le travailleur produit au-delà. Cet excédent non rémunéré est la source du profit."},{terme:"Aliénation",def:"Dans le travail salarié, l'ouvrier est séparé du produit de son travail, de l'acte de produire, de son être générique et des autres hommes."},{terme:"Renversement de Hegel",def:"Marx reprend la dialectique hégélienne mais la remet sur ses pieds : ce sont les contradictions matérielles, non les idées, qui constituent le moteur du changement historique."}]},
+  {id:11,nom:"Friedrich Nietzsche",dates:"1844 – 1900",naissance:1844,mort:1900,lieu:"Röcken (Saxe) → Bâle → Turin",courant:"Philosophie de la vie / Perspectivisme",couleur:"#7A3B00",biographie:"Fils de pasteur luthérien, professeur de philologie à Bâle à 24 ans. L'amitié puis la rupture avec Wagner marquent sa pensée. Souffre de migraines invalidantes. Sombre dans la folie en 1889. Instrumentalisé à tort par le nazisme après sa mort.",oeuvres:["Ainsi parlait Zarathoustra","Par-delà bien et mal","La Généalogie de la morale","Le Gai Savoir","La Naissance de la tragédie"],concepts:[{terme:"Volonté de puissance",def:"Principe fondamental du vivant : non pas vouloir dominer autrui, mais se surpasser, créer, affirmer sa propre force vitale."},{terme:"Mort de Dieu",def:"Constat historique : la croyance en Dieu s'est effondrée, emportant avec elle les valeurs absolues. Cela ouvre un nihilisme à surmonter."},{terme:"Übermensch (Surhomme)",def:"Figure idéale qui crée ses propres valeurs après la mort de Dieu, dans une affirmation joyeuse de la vie, sans ressentiment."},{terme:"Éternel retour",def:"Hypothèse cosmologique et épreuve éthique : si tu devais revivre ta vie infiniment à l'identique, la veux-tu telle qu'elle est ?"}]},
+  {id:12,nom:"Henri Bergson",dates:"1859 – 1941",naissance:1859,mort:1941,lieu:"Paris, France",courant:"Philosophie de la vie / Vitalisme",couleur:"#3D7A5E",biographie:"Normalien, agrégé de philosophie, professeur au Collège de France. Prix Nobel de littérature en 1927. Refuse de se convertir au catholicisme par solidarité avec les juifs persécutés. Meurt d'une pneumonie sous l'Occupation.",oeuvres:["Essai sur les données immédiates de la conscience","Matière et mémoire","L'Évolution créatrice","Le Rire","Les deux sources de la morale et de la religion"],concepts:[{terme:"Durée (durée pure)",def:"Le temps vécu intérieurement est une continuité qualitative et indivisible, radicalement différente du temps spatialisé et mesuré par la science."},{terme:"Élan vital",def:"Force créatrice immanente à la vie qui impulse l'évolution. Non pas une finalité prédéfinie, mais une création continue, imprévisible."},{terme:"Intuition vs Intelligence",def:"L'intelligence découpe et spatialise le réel pour agir sur lui. L'intuition philosophique saisit le mouvement et la durée de l'intérieur."},{terme:"Mémoire",def:"La mémoire n'est pas stockée dans le cerveau mais est une dimension de l'esprit. Le cerveau sélectionne les souvenirs utiles à l'action."}]},
+  {id:13,nom:"Sigmund Freud",dates:"1856 – 1939",naissance:1856,mort:1939,lieu:"Freiberg (Moravie) → Vienne → Londres",courant:"Psychanalyse",couleur:"#5C4A8A",biographie:"Né en Moravie dans une famille juive, grandit à Vienne. Neurologue de formation, développe la psychanalyse à partir de ses travaux sur l'hystérie. Fuit le nazisme en 1938 et meurt à Londres d'un cancer de la mâchoire.",oeuvres:["L'Interprétation des rêves","Trois essais sur la théorie de la sexualité","Totem et Tabou","Au-delà du principe de plaisir","Le Moi et le Ça","Malaise dans la civilisation"],concepts:[{terme:"Inconscient",def:"Instance psychique refoulant désirs, pulsions et souvenirs traumatiques inaccessibles à la conscience. Il se manifeste dans les rêves, les lapsus et les actes manqués."},{terme:"Topiques (deux modèles)",def:"1re topique : Inconscient / Préconscient / Conscient. 2e topique : Ça (pulsions) / Moi (adaptation à la réalité) / Surmoi (intériorisation des interdits)."},{terme:"Complexe d'Œdipe",def:"Nœud fondamental du développement psycho-sexuel. L'enfant désire le parent du sexe opposé et éprouve de la rivalité envers l'autre parent."},{terme:"Éros / Thanatos",def:"Les pulsions de vie (Éros) visent la liaison et la construction. Les pulsions de mort (Thanatos) tendent vers la désagrégation et la répétition destructrice."},{terme:"Refoulement",def:"Mécanisme de défense central : le Moi écarte de la conscience les représentations insupportables. Le refoulé revient sous forme déguisée (symptômes, rêves, lapsus)."}]},
+  {id:14,nom:"Carl Gustav Jung",dates:"1875 – 1961",naissance:1875,mort:1961,lieu:"Kesswil (Suisse) → Zürich → Küsnacht",courant:"Psychologie analytique",couleur:"#7A6A2A",biographie:"Psychiatre suisse, disciple puis dissident de Freud (rupture en 1912). Vit une crise intérieure intense qu'il explore dans le Livre Rouge. Voyage en Afrique, aux Indes, chez les Pueblos. Développe une psychologie profonde en dialogue avec l'alchimie et la mythologie comparée.",oeuvres:["Métamorphoses et Symboles de la libido","Types psychologiques","L'Âme et le Soi","Psychologie et Alchimie","Réponse à Job","Ma Vie (autobiographie)"],concepts:[{terme:"Inconscient collectif",def:"Au-delà de l'inconscient personnel freudien, Jung postule un inconscient collectif : couche profonde partagée par toute l'humanité, contenant les archétypes universaux."},{terme:"Archétypes",def:"Structures universelles et héritées de l'inconscient collectif (l'Ombre, l'Anima/Animus, le Soi, le Vieux Sage, la Grande Mère…). Ils se manifestent dans les mythes et les rêves."},{terme:"Individuation",def:"Processus de développement psychologique par lequel une personne intègre les différentes parts de son psychisme (notamment l'Ombre) pour devenir pleinement elle-même."},{terme:"Persona / Ombre",def:"La Persona est le masque social que nous présentons au monde. L'Ombre est la part refoulée, obscure, de notre personnalité. La croissance psychique exige de l'intégrer."},{terme:"Synchronicité",def:"Coïncidence acausale significative entre un événement psychique et un événement extérieur. Ni hasard pur, ni causalité : une connexion signifiante qui échappe à la logique ordinaire."}]},
+  {id:15,nom:"Jean-Paul Sartre",dates:"1905 – 1980",naissance:1905,mort:1980,lieu:"Paris, France",courant:"Existentialisme / Phénoménologie",couleur:"#2A5A7A",biographie:"Normalien, agrégé de philosophie. Prisonnier de guerre en 1940, libéré en 1941. Fonde Les Temps Modernes en 1945. Refuse le Prix Nobel de littérature en 1964. Engagé dans toutes les causes de son temps. Lié toute sa vie à Simone de Beauvoir.",oeuvres:["L'Être et le Néant","L'Existentialisme est un humanisme","La Nausée","Huis clos","Critique de la raison dialectique","Les Mots"],concepts:[{terme:"L'existence précède l'essence",def:"Contrairement aux objets, l'homme existe d'abord sans nature prédéfinie, puis se définit librement par ses choix et ses actes."},{terme:"Liberté radicale / Mauvaise foi",def:"L'homme est condamné à être libre. La mauvaise foi consiste à se mentir à soi-même en prétendant être déterminé, en niant sa liberté."},{terme:"En-soi / Pour-soi",def:"L'en-soi est l'être des choses, massif et opaque. Le pour-soi est la conscience humaine, toujours à distance d'elle-même, néant qui se projette vers ses possibles."},{terme:"L'Autre (le regard)",def:"Le regard d'autrui me fige en objet. L'enfer, c'est les autres : non par malveillance, mais parce qu'autrui menace ma liberté par son regard objectivant."},{terme:"Engagement",def:"L'intellectuel a le devoir de s'engager dans les luttes de son temps. L'art et la philosophie portent une responsabilité politique."}]},
+  {id:16,nom:"Simone de Beauvoir",dates:"1908 – 1986",naissance:1908,mort:1986,lieu:"Paris, France",courant:"Existentialisme / Féminisme",couleur:"#A0522D",biographie:"Normalienne, agrégée de philosophie (reçue deuxième derrière Sartre en 1929). Le Deuxième Sexe (1949) fonde le féminisme contemporain. S'engage contre la guerre d'Algérie, pour l'avortement et les droits des femmes. Prix Goncourt 1954 pour Les Mandarins.",oeuvres:["Le Deuxième Sexe","Les Mandarins","Mémoires d'une jeune fille rangée","La Vieillesse","Pour une morale de l'ambiguïté"],concepts:[{terme:"On ne naît pas femme, on le devient",def:"La féminité n'est pas une nature biologique mais une construction sociale et culturelle. La femme est définie par le regard masculin comme l'Autre, le secondaire, le négatif."},{terme:"L'Autre absolu",def:"Dans la relation homme/femme, la femme est assignée au rôle d'Autre absolu : elle n'est pas sujet mais objet de définition masculine."},{terme:"Ambiguïté de la condition humaine",def:"L'homme est à la fois liberté et facticité, projet et situation. La morale existentialiste doit assumer cette ambiguïté."},{terme:"Situation",def:"La liberté s'exerce toujours dans une situation concrète (classe, genre, race). Les oppressions sociales limitent réellement l'exercice de la liberté."}]},
+  {id:17,nom:"Gilles Deleuze",dates:"1925 – 1995",naissance:1925,mort:1995,lieu:"Paris, France",courant:"Post-structuralisme / Philosophie du désir",couleur:"#6B8E23",biographie:"Normalien, professeur à Paris VIII-Vincennes. Atteint de tuberculose depuis l'adolescence. Collabore avec Félix Guattari pour L'Anti-Œdipe et Mille Plateaux. L'un des philosophes français les plus lus à l'international.",oeuvres:["Différence et Répétition","L'Anti-Œdipe (avec Guattari)","Mille Plateaux (avec Guattari)","Logique du sens","Qu'est-ce que la philosophie ? (avec Guattari)","Cinéma 1 et 2"],concepts:[{terme:"Différence et répétition",def:"La philosophie traditionnelle pense la différence à partir de l'identité. Deleuze renverse : la différence est première, l'identité est dérivée. La répétition n'est jamais du même."},{terme:"Rhizome",def:"Modèle de pensée non-hiérarchique, opposé à l'arbre (racine unique, tronc, branches). Le rhizome pousse en tous sens, sans centre ni périphérie."},{terme:"Désir (Anti-Œdipe)",def:"Contre Freud, le désir n'est pas manque mais production. Il ne se réduit pas à la famille ni à l'Œdipe. Le désir est une machine qui branche et connecte des flux."},{terme:"Agencement / Lignes de fuite",def:"Tout est agencement de forces hétérogènes. Les lignes de fuite sont les mouvements de déterritorialisation, de création, d'échappée hors des structures fixes."},{terme:"Plan d'immanence",def:"La philosophie de Deleuze refuse toute transcendance. Il n'y a pas d'au-delà : seulement un plan d'immanence où tout se passe, dans la vie et la puissance."}]},
+  {id:18,nom:"Michel Foucault",dates:"1926 – 1984",naissance:1926,mort:1984,lieu:"Poitiers → Paris → Berkeley",courant:"Structuralisme / Philosophie du pouvoir",couleur:"#8B4513",biographie:"Normalien, agrégé de philosophie et de psychologie. Professeur au Collège de France (chaire d'Histoire des systèmes de pensée, 1970). Engagé dans le GIP (Groupe d'Information sur les Prisons). Meurt du sida en 1984.",oeuvres:["Les Mots et les Choses","Surveiller et Punir","Histoire de la sexualité (3 vol.)","Folie et Déraison","L'Archéologie du savoir","Naissance de la clinique"],concepts:[{terme:"Archéologie / Généalogie",def:"L'archéologie analyse les conditions de possibilité des discours à une époque donnée (épistémè). La généalogie retrace l'histoire des pratiques de pouvoir sans chercher une origine pure."},{terme:"Pouvoir-savoir",def:"Le pouvoir ne se possède pas, il s'exerce dans des réseaux de relations. Tout savoir est lié à des relations de pouvoir, et tout pouvoir produit du savoir."},{terme:"Discipline et panoptisme",def:"Les sociétés modernes exercent un pouvoir disciplinaire. Le Panoptique de Bentham est la métaphore de ce pouvoir : être visible sans savoir si on est regardé suffit à discipliner."},{terme:"Biopolitique",def:"À partir du XVIIIe siècle, le pouvoir prend en charge la vie des populations (natalité, mortalité, santé, sexualité). Le biopouvoir gouverne les vivants en tant que vivants."},{terme:"Souci de soi",def:"Dans ses derniers travaux, Foucault explore les pratiques antiques de subjectivation : comment le sujet se constitue lui-même par des techniques de soi."}]},
+  {id:19,nom:"Vladimir Jankélévitch",dates:"1903 – 1985",naissance:1903,mort:1985,lieu:"Bourges → Paris → Thessalonique",courant:"Philosophie morale / Phénoménologie du temps",couleur:"#8B7355",biographie:"Fils d'un psychiatre juif russe émigré en France. Normalien, agrégé de philosophie. Enseigne à la Sorbonne de 1951 à 1979. Engagé dans la Résistance. Refuse de pardonner aux Allemands le génocide des Juifs. Musicologue reconnu (spécialiste de Fauré, Debussy, Ravel).",oeuvres:["Le Je-ne-sais-quoi et le Presque-rien","La Mort","L'Irréversible et la Nostalgie","L'Imprescriptible","Traité des vertus","Philosophie première"],concepts:[{terme:"L'instant et l'irréversible",def:"L'instant présent est le seul lieu de la vie réelle. Il est à la fois fugace et irréversible : ce qui a eu lieu ne peut jamais ne pas avoir eu lieu."},{terme:"Le je-ne-sais-quoi",def:"Il existe dans l'expérience esthétique, morale et amoureuse une qualité ineffable, un charme qui résiste à toute définition."},{terme:"La mort",def:"La mort est le fait le plus certain et le plus impensable. Je sais que je vais mourir mais je ne peux pas penser ma propre mort comme événement vécu."},{terme:"L'imprescriptible",def:"Certains crimes sont imprescriptibles : le temps ne les efface pas. Le pardon ne peut être accordé qu'à ceux qui le demandent ; il n'a pas été demandé."},{terme:"Les vertus morales",def:"La morale n'est pas un système mais un exercice concret de vertus. Elles sont paradoxales : se chercher altère la vertu. La bonté vraie ne se sait pas bonne."}]}
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let philosophers = [];
+let selected = null;
+let currentTab = 'bio';
+let currentView = 'fiches';
+let editingId = null;
+let nextId = 100;
+
+// ─── LOCALSTORAGE ────────────────────────────────────────────────────────────
+function save() {
+  try { localStorage.setItem('atlas_philosophes', JSON.stringify(philosophers)); } catch(e){}
+}
+function load() {
+  try {
+    const s = localStorage.getItem('atlas_philosophes');
+    if (s) { philosophers = JSON.parse(s); } else { philosophers = JSON.parse(JSON.stringify(DEFAULT_DATA)); save(); }
+  } catch(e) { philosophers = JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+  nextId = Math.max(...philosophers.map(p=>p.id), 99) + 1;
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+function init() {
+  load();
+  selected = philosophers[0] || null;
+  renderAll();
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderCount();
+  renderCourantFilter();
+  renderList();
+  renderView();
+}
+
+function renderCount() {
+  document.getElementById('count').textContent = philosophers.length + ' penseurs';
+}
+
+function renderCourantFilter() {
+  const sel = document.getElementById('courant-filter');
+  const current = sel.value;
+  const courants = ['Tous', ...new Set(philosophers.map(p=>p.courant))];
+  sel.innerHTML = courants.map(c=>`<option value="${c}"${c===current?' selected':''}>${c}</option>`).join('');
+}
+
+function getFiltered() {
+  const s = document.getElementById('search').value.toLowerCase();
+  const c = document.getElementById('courant-filter').value;
+  return philosophers
+    .filter(p => (p.nom.toLowerCase().includes(s) || p.courant.toLowerCase().includes(s)) && (c==='Tous'||p.courant===c))
+    .sort((a,b)=>a.naissance-b.naissance);
+}
+
+function renderList() {
+  const list = document.getElementById('philo-list');
+  const filtered = getFiltered();
+  if (!filtered.length) { list.innerHTML='<div style="padding:14px;font-size:11.5px;color:var(--text6);text-align:center;font-style:italic;">Aucun résultat</div>'; return; }
+  list.innerHTML = filtered.map(p=>`
+    <button class="philo-item${selected&&selected.id===p.id?' active':''}" onclick="selectPhilo(${p.id})" style="border-left-color:${selected&&selected.id===p.id?p.couleur:'transparent'}">
+      <div class="pname">${p.nom}</div>
+      <div class="pyear">${p.naissance<0?Math.abs(p.naissance)+' av. J.-C.':p.naissance}</div>
+    </button>`).join('');
+}
+
+function selectPhilo(id) {
+  selected = philosophers.find(p=>p.id===id)||null;
+  currentTab = 'bio';
+  if(currentView!=='fiches') setView('fiches'); else renderView();
+  renderList();
+}
+
+function setView(v) {
+  currentView = v;
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const idx = ['fiches','comparer','chrono'].indexOf(v);
+  document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  renderView();
+}
+
+function renderView() {
+  const mainEl = document.getElementById('main');
+  const fullEl = document.getElementById('full-view');
+  if (currentView==='fiches') {
+    mainEl.style.display='flex'; fullEl.style.display='none';
+    renderFiche();
+  } else {
+    mainEl.style.display='none'; fullEl.style.display='block';
+    if(currentView==='comparer') renderCompare();
+    else renderChrono();
+  }
+}
+
+function setTab(t) {
+  currentTab = t;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['bio','oeuvres','concepts'][i]===t));
+  renderTabContent();
+}
+
+function renderFiche() {
+  if (!selected) { document.getElementById('tab-content').innerHTML='<div id="empty">Sélectionne un philosophe dans la liste.</div>'; return; }
+  const p = selected;
+  document.getElementById('fiche-name').textContent = p.nom;
+  document.getElementById('fiche-meta').innerHTML = `<span class="fiche-meta-item">⏳ ${p.dates}</span><span class="fiche-meta-item">📍 ${p.lieu}</span>`;
+  document.getElementById('fiche-badge').innerHTML = `<span class="badge" style="background:${p.couleur}22;color:${p.couleur};border:1px solid ${p.couleur}55;">${p.courant}</span>`;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.style.borderBottomColor=['bio','oeuvres','concepts'][i]===currentTab?p.couleur:'transparent');
+  renderTabContent();
+}
+
+function renderTabContent() {
+  const el = document.getElementById('tab-content');
+  if (!selected) return;
+  const p = selected;
+  if (currentTab==='bio') {
+    el.innerHTML = `<p id="bio-content">${p.biographie}</p>`;
+  } else if (currentTab==='oeuvres') {
+    el.innerHTML = `<div id="oeuvres-list">${p.oeuvres.map((o,i)=>`<div class="oeuvre-item"><span class="oeuvre-num" style="color:${p.couleur}">${String(i+1).padStart(2,'0')}</span><span class="oeuvre-title">${o}</span></div>`).join('')}</div>`;
+  } else {
+    el.innerHTML = `<div id="concepts-list">${p.concepts.map((c,i)=>`<div class="concept-card" style="border-left:3px solid ${p.couleur}" onclick="toggleConcept(this)"><div class="concept-header"><span class="concept-terme">${c.terme}</span><span class="concept-toggle">+</span></div><div class="concept-def">${c.def}</div></div>`).join('')}</div>`;
+  }
+}
+
+function toggleConcept(el) {
+  el.classList.toggle('open');
+  el.querySelector('.concept-toggle').textContent = el.classList.contains('open') ? '−' : '+';
+}
+
+function renderCompare() {
+  const el = document.getElementById('full-view');
+  const opts = philosophers.map(p=>`<option value="${p.id}">${p.nom}</option>`).join('');
+  const p1 = philosophers[0], p2 = philosophers[1];
+  el.innerHTML = `
+    <h3 style="font-size:17px;font-weight:400;color:var(--text);margin-bottom:20px;font-family:'Cinzel',serif;">Comparer deux philosophes</h3>
+    <div id="compare-selects">
+      <select class="compare-select" id="cmp-a" onchange="updateCompare()" style="color:${p1.couleur}">${opts}</select>
+      <select class="compare-select" id="cmp-b" onchange="updateCompare()" style="color:${p2.couleur}">${opts}</select>
+    </div>
+    <div id="compare-grid"></div>`;
+  document.getElementById('cmp-a').value = p1.id;
+  document.getElementById('cmp-b').value = p2.id;
+  updateCompare();
+}
+
+function updateCompare() {
+  const idA = +document.getElementById('cmp-a').value;
+  const idB = +document.getElementById('cmp-b').value;
+  const pA = philosophers.find(p=>p.id===idA);
+  const pB = philosophers.find(p=>p.id===idB);
+  document.getElementById('cmp-a').style.color = pA.couleur;
+  document.getElementById('cmp-b').style.color = pB.couleur;
+  document.getElementById('compare-grid').innerHTML = [pA,pB].map(p=>`
+    <div class="compare-card" style="border-top:3px solid ${p.couleur}">
+      <div class="compare-name">${p.nom}</div>
+      <div class="compare-meta">⏳ ${p.dates}</div>
+      <div class="compare-meta">📍 ${p.lieu}</div>
+      <div style="margin-top:10px"><span class="badge" style="background:${p.couleur}22;color:${p.couleur};border:1px solid ${p.couleur}55;">${p.courant}</span></div>
+      <div class="compare-bio">${p.biographie}</div>
+      <div class="compare-concepts-title">Concepts clés</div>
+      ${p.concepts.map(c=>`<div class="compare-concept" style="border-left:2px solid ${p.couleur}"><div class="compare-concept-terme">${c.terme}</div><div class="compare-concept-def">${c.def}</div></div>`).join('')}
+    </div>`).join('');
+}
+
+function renderChrono() {
+  const el = document.getElementById('full-view');
+  const sorted = [...philosophers].sort((a,b)=>a.naissance-b.naissance);
+  const min = Math.min(...philosophers.map(p=>p.naissance));
+  const max = Math.max(...philosophers.map(p=>p.mort));
+  const span = max - min;
+  const toX = y => ((y-min)/span)*100;
+  const centuries = [];
+  let startC = Math.ceil(min/100)*100;
+  for(let c=startC;c<=max;c+=100) centuries.push(c);
+
+  el.innerHTML = `
+    <div id="chrono-title">Frise chronologique — ${philosophers.length} penseurs</div>
+    <div id="chrono-wrap"><div id="chrono-inner">
+      <div id="chrono-axis">${centuries.map(c=>{const x=toX(c);if(x<0||x>100)return '';return `<div class="chrono-tick" style="left:${x}%"><div class="chrono-tick-label">${c<0?Math.abs(c)+' av.':c}</div><div class="chrono-tick-line"></div></div>`;}).join('')}</div>
+      <div id="chrono-bars">${sorted.map(p=>{
+        const left=Math.max(0,toX(p.naissance));
+        const width=Math.max(1,toX(p.mort)-toX(p.naissance));
+        return `<div class="chrono-row"><div class="chrono-bar" style="left:${left}%;width:${width}%;background:${p.couleur}33;border:1px solid ${p.couleur}77;" onclick="selectPhilo(${p.id})"><span class="chrono-bar-label" style="color:${p.couleur}">${p.nom}</span></div></div>`;
+      }).join('')}</div>
+      <div id="chrono-hint">Clique sur une barre pour ouvrir la fiche.</div>
+    </div></div>`;
+}
+
+// ─── DELETE ──────────────────────────────────────────────────────────────────
+function deleteSelected() {
+  if (!selected) return;
+  if (!confirm(`Supprimer la fiche de ${selected.nom} ?`)) return;
+  philosophers = philosophers.filter(p=>p.id!==selected.id);
+  selected = philosophers[0]||null;
+  save();
+  renderAll();
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal(p) {
+  editingId = p ? p.id : null;
+  document.getElementById('modal-title').textContent = p ? 'Modifier' : 'Nouveau philosophe';
+  document.getElementById('f-nom').value = p ? p.nom : '';
+  document.getElementById('f-dates').value = p ? p.dates : '';
+  document.getElementById('f-lieu').value = p ? p.lieu : '';
+  document.getElementById('f-courant').value = p ? p.courant : '';
+  document.getElementById('f-naissance').value = p ? p.naissance : '';
+  document.getElementById('f-mort').value = p ? p.mort : '';
+  document.getElementById('f-bio').value = p ? p.biographie : '';
+  document.getElementById('color-picker').value = p ? p.couleur : '#4A6FA5';
+
+  const oeuvres = p ? p.oeuvres : [''];
+  document.getElementById('oeuvres-fields').innerHTML = oeuvres.map((o,i)=>oeuvreRow(o,i)).join('');
+
+  const concepts = p ? p.concepts : [{terme:'',def:''}];
+  document.getElementById('concepts-fields').innerHTML = concepts.map((c,i)=>conceptBlock(c,i)).join('');
+
+  const col = p ? p.couleur : '#4A6FA5';
+  document.getElementById('save-btn').style.cssText = `background:${col}33;border:1px solid ${col}66;color:${col};`;
+  document.getElementById('color-picker').oninput = function(){
+    document.getElementById('save-btn').style.cssText = `background:${this.value}33;border:1px solid ${this.value}66;color:${this.value};`;
+  };
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function oeuvreRow(val, idx) {
+  return `<div class="oeuvre-row" id="oeuvre-row-${idx}">
+    <input value="${val.replace(/"/g,'&quot;')}" placeholder="Œuvre ${idx+1}" oninput="syncOeuvre(this,${idx})"/>
+    <button class="remove-btn" onclick="removeOeuvre(${idx})">−</button>
+  </div>`;
+}
+
+function conceptBlock(c, idx) {
+  return `<div class="concept-block" id="concept-block-${idx}">
+    <input value="${c.terme.replace(/"/g,'&quot;')}" placeholder="Terme (ex: Cogito)" oninput="syncConceptTerme(this,${idx})"/>
+    <textarea placeholder="Définition" rows="2" oninput="syncConceptDef(this,${idx})">${c.def}</textarea>
+    <button class="del-concept-btn" onclick="removeConcept(${idx})">Supprimer ce concept</button>
+  </div>`;
+}
+
+let _oeuvres = [], _concepts = [];
+
+function syncOeuvre(el, idx) { _oeuvres[idx] = el.value; }
+function syncConceptTerme(el, idx) { if(!_concepts[idx]) _concepts[idx]={terme:'',def:''}; _concepts[idx].terme = el.value; }
+function syncConceptDef(el, idx) { if(!_concepts[idx]) _concepts[idx]={terme:'',def:''}; _concepts[idx].def = el.value; }
+
+function getOeuvres() {
+  return Array.from(document.querySelectorAll('#oeuvres-fields input')).map(i=>i.value).filter(Boolean);
+}
+function getConcepts() {
+  return Array.from(document.querySelectorAll('#concepts-fields .concept-block')).map(b=>({
+    terme: b.querySelector('input').value,
+    def: b.querySelector('textarea').value
+  })).filter(c=>c.terme.trim());
+}
+
+function addOeuvre() {
+  const fields = document.getElementById('oeuvres-fields');
+  const idx = fields.children.length;
+  fields.insertAdjacentHTML('beforeend', oeuvreRow('', idx));
+}
+function removeOeuvre(idx) { document.getElementById('oeuvre-row-'+idx)?.remove(); }
+function addConcept() {
+  const fields = document.getElementById('concepts-fields');
+  const idx = fields.children.length;
+  fields.insertAdjacentHTML('beforeend', conceptBlock({terme:'',def:''}, idx));
+}
+function removeConcept(idx) { document.getElementById('concept-block-'+idx)?.remove(); }
+
+function savePhilosopher() {
+  const nom = document.getElementById('f-nom').value.trim();
+  if (!nom) { alert('Le nom est obligatoire.'); return; }
+  const data = {
+    id: editingId || nextId++,
+    nom,
+    dates: document.getElementById('f-dates').value,
+    lieu: document.getElementById('f-lieu').value,
+    courant: document.getElementById('f-courant').value,
+    naissance: Number(document.getElementById('f-naissance').value)||0,
+    mort: Number(document.getElementById('f-mort').value)||0,
+    couleur: document.getElementById('color-picker').value,
+    biographie: document.getElementById('f-bio').value,
+    oeuvres: getOeuvres(),
+    concepts: getConcepts(),
+  };
+  if (editingId) {
+    philosophers = philosophers.map(p=>p.id===editingId?data:p);
+    if(selected?.id===editingId) selected = data;
+  } else {
+    philosophers.push(data);
+    selected = data;
+  }
+  save();
+  closeModal();
+  renderAll();
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+// ─── START ───────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>

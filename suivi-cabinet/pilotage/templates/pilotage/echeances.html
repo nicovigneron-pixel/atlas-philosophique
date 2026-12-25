@@ -1,0 +1,54 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Échéances — Suivi cabinet{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Échéances{% if not associe %} de mon portefeuille{% endif %}</h1>
+  <p class="sous-titre">Obligations fiscales et juridiques des dossiers</p></div>
+  {% if associe %}
+  <form method="post" action="{% url 'echeances_generer' %}" class="inline">{% csrf_token %}
+    <select name="annee">{% for a in annees %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}</select>
+    <button>Générer les échéances</button>
+  </form>
+  {% endif %}
+</div>
+
+<div class="onglets">
+  <a href="?vue=retard" class="{% if vue == 'retard' %}actif{% endif %}">En retard</a>
+  <a href="?vue=a_venir" class="{% if vue == 'a_venir' %}actif{% endif %}">45 prochains jours</a>
+  <a href="?vue=toutes&annee={{ annee }}" class="{% if vue == 'toutes' %}actif{% endif %}">Toute l'année {{ annee }}</a>
+  <a href="?vue=faites" class="{% if vue == 'faites' %}actif{% endif %}">Traitées</a>
+</div>
+
+<form method="get" class="inline" style="margin-bottom:12px">
+  <input type="hidden" name="vue" value="{{ vue }}"><input type="hidden" name="annee" value="{{ annee }}">
+  <select name="type"><option value="">Toutes obligations</option>{% for t in types %}<option value="{{ t.code }}" {% if t.code == type_choisi %}selected{% endif %}>{{ t }}</option>{% endfor %}</select>
+  {% if associe %}<select name="responsable"><option value="">Tous collaborateurs</option><option value="aucun" {% if resp == 'aucun' %}selected{% endif %}>Sans responsable</option>{% for c in collaborateurs %}<option value="{{ c.pk }}" {% if resp == c.pk|stringformat:'s' %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>{% endif %}
+  <button class="second">Filtrer</button>
+</form>
+
+<div class="carte">
+  <table>
+    <thead><tr><th>Date limite</th><th>Dossier</th>{% if associe %}<th>Responsable</th>{% endif %}<th>Obligation</th><th>Période</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for e in echeances %}
+      <tr class="{% if e.date_limite < aujourd_hui and not e.cloturee %}retard{% endif %}">
+        <td>{% if e.date_limite < aujourd_hui and not e.cloturee %}<span class="badge mauvais">{{ e.date_limite|date:"d/m/Y" }}</span>{% else %}{{ e.date_limite|date:"d/m/Y" }}{% endif %}</td>
+        <td><a href="{% url 'dossier' e.dossier.pk %}">{{ e.dossier.nom|truncatechars:36 }}</a></td>
+        {% if associe %}<td>{{ e.dossier.responsable|default:"—" }}</td>{% endif %}
+        <td>{{ e.type_obligation }}</td><td>{{ e.periode }}</td>
+        <td>{% if e.cloturee %}<span class="badge bon">{{ e.get_statut_display }}</span>{% if e.fait_le %} <span class="note">{{ e.fait_le|date:"d/m" }}</span>{% endif %}{% else %}{{ e.get_statut_display }}{% endif %}</td>
+        <td>
+          <form method="post" action="{% url 'echeance_statut' e.pk %}" class="inline">{% csrf_token %}
+            <input type="hidden" name="suivant" value="{{ request.get_full_path }}">
+            <select name="statut" onchange="this.form.submit()">{% for code, lib in statuts %}<option value="{{ code }}" {% if code == e.statut %}selected{% endif %}>{{ lib }}</option>{% endfor %}</select>
+            <noscript><button class="petit">OK</button></noscript>
+          </form>
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="note">Aucune échéance dans cette vue.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="note">Dates calculées selon les règles générales (régime TVA, imposition, date de clôture, forme juridique) et reportées au jour ouvré suivant. À contrôler chaque année avec le calendrier fiscal officiel : les délais supplémentaires accordés pour les télédéclarations ne sont pas ajoutés.</p>
+{% endblock %}

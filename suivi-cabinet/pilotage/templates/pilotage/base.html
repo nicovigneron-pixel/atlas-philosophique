@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titre %}Suivi cabinet{% endblock %}</title>
+<style>
+:root{
+  --fond:#f6f7f9; --carte:#fff; --texte:#1d2330; --doux:#5b6475; --ligne:#e3e6eb;
+  --accent:#1f5fa8; --accent-doux:#e8f0fa; --bon:#1d7a46; --bon-doux:#e6f4ec;
+  --moyen:#9a6400; --moyen-doux:#fdf3df; --mauvais:#b3261e; --mauvais-doux:#fbe9e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+header{background:#18233a;color:#fff}
+header .barre{max-width:1280px;margin:auto;display:flex;align-items:center;gap:24px;padding:0 20px;height:54px;flex-wrap:wrap}
+header .marque{font-weight:700;letter-spacing:.2px}
+header nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+header nav a{color:#c9d3e6;padding:6px 10px;border-radius:6px}
+header nav a.actif,header nav a:hover{background:#2a3858;color:#fff;text-decoration:none}
+header .qui{color:#c9d3e6;font-size:13px;display:flex;gap:10px;align-items:center}
+header .qui button{background:none;border:1px solid #3b4a6b;color:#c9d3e6;border-radius:6px;padding:3px 8px;cursor:pointer}
+main{max-width:1280px;margin:auto;padding:24px 20px 60px}
+h1{font-size:24px;margin:0 0 4px} h2{font-size:17px;margin:0 0 12px}
+.sous-titre{color:var(--doux);margin:0 0 20px}
+.entete{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.grille{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:20px}
+.kpi{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:14px 16px}
+.kpi .lib{color:var(--doux);font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:24px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .det{color:var(--doux);font-size:12.5px;margin-top:2px}
+.carte{background:var(--carte);border:1px solid var(--ligne);border-radius:10px;padding:16px 18px;margin-bottom:20px;overflow-x:auto}
+.deux{grid-template-columns:1fr 1fr} @media(max-width:900px){.deux{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--ligne);text-align:left;white-space:nowrap}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--doux);font-weight:600}
+td.n,th.n{text-align:right}
+tr:hover td{background:#fafbfc}
+tfoot td{font-weight:650;border-top:2px solid var(--ligne)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12.5px;font-weight:600}
+.bon{color:var(--bon)} .moyen{color:var(--moyen)} .mauvais{color:var(--mauvais)} .neutre{color:var(--doux)}
+.badge.bon{background:var(--bon-doux)} .badge.moyen{background:var(--moyen-doux)} .badge.mauvais{background:var(--mauvais-doux)} .badge.neutre{background:#eef0f3}
+.alertes{display:flex;flex-direction:column;gap:6px}
+.alerte{padding:8px 12px;border-radius:8px;background:var(--moyen-doux);color:#6b4600}
+.alerte.grave{background:var(--mauvais-doux);color:#7d1a14}
+.ok{padding:8px 12px;border-radius:8px;background:var(--bon-doux);color:#0f5530}
+.messages{list-style:none;padding:0;margin:0 0 16px}
+.messages li{padding:10px 14px;border-radius:8px;margin-bottom:6px}
+.messages .success{background:var(--bon-doux);color:#0f5530}
+.messages .error{background:var(--mauvais-doux);color:#7d1a14}
+.messages .warning{background:var(--moyen-doux);color:#6b4600}
+.note{color:var(--doux);font-size:13px}
+form.inline{display:inline-flex;gap:6px;align-items:center}
+select,input[type=text],input[type=search],input[type=file]{font:inherit;padding:5px 8px;border:1px solid #cdd2da;border-radius:6px;background:#fff}
+button,.bouton{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.second{background:#fff;color:var(--accent)}
+button.petit{padding:2px 8px;font-size:13px}
+.mois{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.mois span{text-align:center;padding:6px 0;border-radius:6px;font-size:12.5px;background:#eef0f3;color:var(--doux)}
+.mois span.depose{background:var(--bon-doux);color:var(--bon);font-weight:600}
+.onglets{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.onglets a{padding:5px 12px;border-radius:999px;border:1px solid var(--ligne);background:#fff;color:var(--texte)}
+.onglets a.actif{background:var(--accent);color:#fff;border-color:var(--accent)}
+.retard td{background:#fff7f6}
+</style>
+</head>
+<body>
+{% if user.is_authenticated %}
+<header><div class="barre">
+  <span class="marque">Suivi cabinet</span>
+  {% with u=request.resolver_match.url_name %}
+  <nav>
+    {% if associe %}<a href="{% url 'cabinet' %}?annee={{ annee }}" class="{% if u == 'cabinet' %}actif{% endif %}">Cabinet</a>{% endif %}
+    {% if moi %}<a href="{% url 'collaborateur' moi.pk %}?annee={{ annee }}" class="{% if u == 'collaborateur' and c == moi %}actif{% endif %}">Mon suivi</a>{% endif %}
+    <a href="{% url 'dossiers' %}?annee={{ annee }}" class="{% if u == 'dossiers' or u == 'dossier' %}actif{% endif %}">{% if associe %}Dossiers{% else %}Mon portefeuille{% endif %}</a>
+    <a href="{% url 'echeances' %}" class="{% if u == 'echeances' %}actif{% endif %}">Échéances</a>
+    <a href="{% url 'imports' %}" class="{% if u == 'imports' %}actif{% endif %}">Imports</a>
+    {% if associe %}<a href="{% url 'admin:index' %}">Paramétrage</a>{% endif %}
+  </nav>
+  {% endwith %}
+  <div class="qui">{{ moi|default:user.username }}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Déconnexion</button></form>
+  </div>
+</div></header>
+{% endif %}
+<main>
+{% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% block contenu %}{% endblock %}
+</main>
+</body>
+</html>

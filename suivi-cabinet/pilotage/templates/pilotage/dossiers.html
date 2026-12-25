@@ -1,0 +1,31 @@
+{% extends "pilotage/base.html" %}
+{% load format %}
+{% block titre %}Dossiers {{ annee }} — Suivi cabinet{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>{% if associe %}Rentabilité par dossier{% else %}Mon portefeuille{% endif %}</h1>
+  <p class="sous-titre">{{ lignes|length }} dossier(s) avec activité en {{ annee }}</p></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <form method="get" class="inline"><input type="hidden" name="annee" value="{{ annee }}">
+      <input type="search" name="q" value="{{ q }}" placeholder="Nom ou code…"><button class="second">Rechercher</button></form>
+    {% include "pilotage/_annee.html" %}
+  </div>
+</div>
+<div class="carte">
+  <table>
+    <thead><tr><th>Dossier</th>{% if associe %}<th>Responsable</th>{% endif %}<th class="n">Honoraires</th><th class="n">Heures</th><th class="n">Prix horaire</th><th class="n">Coût</th><th class="n">Marge</th><th class="n">Taux</th></tr></thead>
+    <tbody>
+    {% for d, a in lignes %}
+      <tr>
+        <td><a href="{% url 'dossier' d.pk %}?annee={{ annee }}">{{ d.nom|truncatechars:42 }}</a> <span class="note">{{ d.code }}</span></td>
+        {% if associe %}<td>{{ d.responsable|default:"<span class='badge moyen'>à affecter</span>" }}</td>{% endif %}
+        <td class="n">{{ a.honoraires|euros }}</td><td class="n">{{ a.heures|heures }}</td><td class="n">{{ a.prix_horaire|euros }}</td>
+        <td class="n">{% if a.cout_incomplet %}—{% else %}{{ a.cout|euros }}{% endif %}</td>
+        <td class="n">{% include "pilotage/_marge.html" %}</td><td class="n">{% include "pilotage/_taux.html" %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="8" class="note">Aucun dossier.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

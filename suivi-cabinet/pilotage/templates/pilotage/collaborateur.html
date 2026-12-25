@@ -1,0 +1,58 @@
+{% extends "pilotage/base.html" %}
+{% load format %}
+{% block titre %}{{ c }} {{ annee }} — Suivi cabinet{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>{% if c == moi %}Mon suivi{% else %}{{ c }}{% endif %}</h1>
+  <p class="sous-titre">{% if c == moi %}{{ c }} · {% endif %}cumul de l'année {{ annee }}</p></div>
+  {% include "pilotage/_annee.html" %}
+</div>
+
+<div class="grille kpis">
+  <div class="kpi"><div class="lib">Dossiers suivis</div><div class="val">{{ lignes|length }}</div><div class="det">dans mon portefeuille, avec activité</div></div>
+  <div class="kpi"><div class="lib">Honoraires portefeuille</div><div class="val">{{ total.honoraires|euros }}</div><div class="det">HT, hors débours</div></div>
+  <div class="kpi"><div class="lib">Heures pointées</div><div class="val">{{ p.heures_totales|heures }}</div><div class="det">dont {{ p.heures_productives|heures }} sur dossiers · {{ p.taux_productivite|pct }}</div></div>
+  <div class="kpi"><div class="lib">Coût horaire</div><div class="val">{{ p.cout_horaire|euros2 }}</div><div class="det">par heure productive</div></div>
+  {% with a=total %}
+  <div class="kpi"><div class="lib">Marge portefeuille</div><div class="val">{% include "pilotage/_marge.html" %}</div><div class="det">{% include "pilotage/_taux.html" %} des honoraires</div></div>
+  {% endwith %}
+</div>
+
+<div class="carte">
+  <h2>Temps déposés en {{ annee }}</h2>
+  <div class="mois">{% for m, ok in mois %}<span class="{% if ok %}depose{% endif %}" title="{% if ok %}Déposé{% else %}Non déposé{% endif %}">{{ m|nom_mois }}</span>{% endfor %}</div>
+  <p class="note">Déposez votre journal des temps Quadra chaque mois depuis l'onglet <a href="{% url 'imports' %}">Imports</a>.</p>
+</div>
+
+<div class="carte">
+  <h2>Échéances à traiter (30 prochains jours et retards)</h2>
+  <table><thead><tr><th>Date limite</th><th>Dossier</th><th>Obligation</th><th>Période</th><th>Statut</th></tr></thead><tbody>
+  {% for e in echeances %}
+    <tr class="{% if e.date_limite < aujourd_hui %}retard{% endif %}">
+      <td>{% if e.date_limite < aujourd_hui %}<span class="badge mauvais">{{ e.date_limite|date:"d/m/Y" }}</span>{% else %}{{ e.date_limite|date:"d/m/Y" }}{% endif %}</td>
+      <td><a href="{% url 'dossier' e.dossier.pk %}">{{ e.dossier.nom|truncatechars:36 }}</a></td>
+      <td>{{ e.type_obligation }}</td><td>{{ e.periode }}</td><td>{{ e.get_statut_display }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="note">Aucune échéance à traiter.</td></tr>{% endfor %}
+  </tbody></table>
+  <p class="note"><a href="{% url 'echeances' %}">Toutes les échéances →</a></p>
+</div>
+
+<div class="carte">
+  <h2>Portefeuille</h2>
+  <table>
+    <thead><tr><th>Dossier</th><th class="n">Honoraires</th><th class="n">Heures (tous)</th><th class="n">dont les miennes</th><th class="n">Prix horaire</th><th class="n">Marge</th><th class="n">Taux</th></tr></thead>
+    <tbody>
+    {% for d, a, mes_heures in lignes %}
+      <tr>
+        <td><a href="{% url 'dossier' d.pk %}?annee={{ annee }}">{{ d.nom|truncatechars:40 }}</a> <span class="note">{{ d.code }}</span></td>
+        <td class="n">{{ a.honoraires|euros }}</td><td class="n">{{ a.heures|heures }}</td><td class="n">{{ mes_heures|heures }}</td>
+        <td class="n">{{ a.prix_horaire|euros }}</td><td class="n">{% include "pilotage/_marge.html" %}</td><td class="n">{% include "pilotage/_taux.html" %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="note">Aucun dossier avec activité en {{ annee }}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Marge sur coût salarial direct (frais de structure non déduits), en cumul annuel.</p>
+</div>
+{% endblock %}

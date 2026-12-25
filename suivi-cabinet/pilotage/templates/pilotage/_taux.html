@@ -1,0 +1,1 @@
+{% load format %}{% if not a.heures %}<span class="neutre" title="Aucun temps pointé : taux non significatif">—</span>{% elif not a.cout_incomplet and a.taux_marge is not None %}<span class="badge {{ a.taux_marge|classe_marge }}">{{ a.taux_marge|pct }}</span>{% else %}<span class="neutre">—</span>{% endif %}

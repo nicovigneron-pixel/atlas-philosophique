@@ -1,0 +1,1 @@
+{% load format %}{% if a.cout_incomplet %}<span class="badge neutre" title="Coût employeur non renseigné pour au moins un collaborateur">coût manquant</span>{% else %}<span class="{{ a.taux_marge|classe_marge }}">{{ a.marge|euros }}</span>{% endif %}

@@ -1,0 +1,15 @@
+{% extends "pilotage/base.html" %}
+{% block titre %}Connexion — Suivi cabinet{% endblock %}
+{% block contenu %}
+<div class="carte" style="max-width:380px;margin:60px auto">
+  <h1>Suivi cabinet</h1>
+  <p class="sous-titre">Connectez-vous avec votre identifiant.</p>
+  {% if form.errors %}<div class="alerte grave">Identifiant ou mot de passe incorrect.</div><br>{% endif %}
+  <form method="post">{% csrf_token %}
+    <p><label>Identifiant<br><input type="text" name="username" autofocus required style="width:100%"></label></p>
+    <p><label>Mot de passe<br><input type="password" name="password" required style="width:100%;font:inherit;padding:5px 8px;border:1px solid #cdd2da;border-radius:6px"></label></p>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button style="width:100%">Se connecter</button>
+  </form>
+</div>
+{% endblock %}

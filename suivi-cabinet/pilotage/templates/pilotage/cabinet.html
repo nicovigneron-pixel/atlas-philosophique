@@ -1,0 +1,99 @@
+{% extends "pilotage/base.html" %}
+{% load format %}
+{% block titre %}Cabinet {{ annee }} — Suivi cabinet{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>Tableau de bord du cabinet</h1>
+  <p class="sous-titre">Cumul de l'année civile {{ annee }}, toutes structures confondues.</p></div>
+  {% include "pilotage/_annee.html" %}
+</div>
+
+{% with a=r.cabinet %}
+<div class="grille kpis">
+  <div class="kpi"><div class="lib">Honoraires HT</div><div class="val">{{ a.honoraires|euros }}</div><div class="det">hors débours, avoirs déduits</div></div>
+  <div class="kpi"><div class="lib">Heures productives</div><div class="val">{{ a.heures|heures }}</div><div class="det">sur dossiers clients</div></div>
+  <div class="kpi"><div class="lib">Coût salarial imputé</div><div class="val">{% if a.cout_incomplet %}—{% else %}{{ a.cout|euros }}{% endif %}</div><div class="det">heures × coût horaire</div></div>
+  <div class="kpi"><div class="lib">Marge sur coût direct</div><div class="val">{% include "pilotage/_marge.html" %}</div><div class="det">{% include "pilotage/_taux.html" %} des honoraires</div></div>
+  <div class="kpi"><div class="lib">Prix horaire apparent</div><div class="val">{{ a.prix_horaire|euros }}</div><div class="det">honoraires ÷ heures</div></div>
+</div>
+{% endwith %}
+
+<div class="carte">
+  <h2>Points d'attention</h2>
+  <div class="alertes">
+    {% if alertes.echeances_en_retard %}<a class="alerte grave" href="{% url 'echeances' %}?vue=retard">{{ alertes.echeances_en_retard }} échéance(s) en retard</a>{% endif %}
+    {% if alertes.echeances_15j %}<a class="alerte" href="{% url 'echeances' %}?vue=a_venir">{{ alertes.echeances_15j }} échéance(s) dans les 15 prochains jours</a>{% endif %}
+    {% for c in alertes.collabs_sans_cout %}<a class="alerte grave" href="{% url 'admin:pilotage_collaborateur_change' c.pk %}">Coût employeur {{ annee }} non renseigné pour {{ c }} : la marge ne peut pas être calculée</a>{% endfor %}
+    {% if alertes.dossiers_sans_responsable %}<a class="alerte" href="{% url 'admin:pilotage_dossier_changelist' %}?responsable__isempty=1">{{ alertes.dossiers_sans_responsable }} dossier(s) sans collaborateur responsable</a>{% endif %}
+    {% if alertes.codes_a_classer %}<a class="alerte" href="{% url 'admin:pilotage_codetache_changelist' %}?mission__isempty=1">{{ alertes.codes_a_classer }} code(s) tâche à rattacher à une mission</a>{% endif %}
+    {% if alertes.comptes_a_classer %}<a class="alerte" href="{% url 'admin:pilotage_comptevente_changelist' %}?mission__isempty=1">{{ alertes.comptes_a_classer }} compte(s) de vente à rattacher à une mission</a>{% endif %}
+    {% if not alertes.echeances_en_retard and not alertes.echeances_15j and not alertes.collabs_sans_cout and not alertes.dossiers_sans_responsable and not alertes.codes_a_classer and not alertes.comptes_a_classer %}<div class="ok">Rien à signaler.</div>{% endif %}
+  </div>
+</div>
+
+<div class="carte">
+  <h2>Par collaborateur</h2>
+  <table>
+    <thead><tr>
+      <th>Collaborateur</th><th class="n">Dossiers</th><th class="n">Honoraires portefeuille</th>
+      <th class="n">Heures pointées</th><th class="n">dont productives</th><th class="n">Productivité</th>
+      <th class="n">Coût horaire</th><th class="n">Marge portefeuille</th><th class="n">Taux</th>
+    </tr></thead>
+    <tbody>
+    {% for c, p, a, nb in collabs %}
+      <tr>
+        <td><a href="{% url 'collaborateur' c.pk %}?annee={{ annee }}">{{ c }}</a></td>
+        <td class="n">{{ nb }}</td>
+        <td class="n">{{ a.honoraires|euros }}</td>
+        <td class="n">{{ p.heures_totales|heures }}</td>
+        <td class="n">{{ p.heures_productives|heures }}</td>
+        <td class="n">{{ p.taux_productivite|pct }}</td>
+        <td class="n">{{ p.cout_horaire|euros2 }}</td>
+        <td class="n">{% include "pilotage/_marge.html" %}</td>
+        <td class="n">{% include "pilotage/_taux.html" %}</td>
+      </tr>
+    {% empty %}<tr><td colspan="9" class="note">Aucun collaborateur actif.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Le portefeuille regroupe les dossiers dont le collaborateur est responsable ; sa marge tient compte des heures de tous les intervenants.</p>
+</div>
+
+<div class="carte">
+  <h2>Par mission</h2>
+  <table>
+    <thead><tr><th>Mission</th><th class="n">Honoraires</th><th class="n">Heures</th><th class="n">Prix horaire</th><th class="n">Coût</th><th class="n">Marge</th><th class="n">Taux</th></tr></thead>
+    <tbody>
+    {% for nom, a in missions %}
+      <tr><td>{{ nom }}</td><td class="n">{{ a.honoraires|euros }}</td><td class="n">{{ a.heures|heures }}</td>
+      <td class="n">{{ a.prix_horaire|euros }}</td><td class="n">{% if a.cout_incomplet %}—{% else %}{{ a.cout|euros }}{% endif %}</td>
+      <td class="n">{% include "pilotage/_marge.html" %}</td><td class="n">{% include "pilotage/_taux.html" %}</td></tr>
+    {% empty %}<tr><td colspan="7" class="note">Aucune donnée pour {{ annee }}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Une mission sans temps pointé (ex. social, si aucun code tâche social n'est utilisé) n'a pas de taux de marge significatif. Les temps sont rattachés aux missions par code tâche, la facturation par compte de vente (tables modifiables dans le paramétrage). Téléphone, déplacements et gestion du dossier sont affectés à la mission comptable : c'est une approximation.</p>
+</div>
+
+<div class="grille deux">
+  <div class="carte">
+    <h2>Dossiers les moins rentables</h2>
+    <table><thead><tr><th>Dossier</th><th class="n">Honoraires</th><th class="n">Heures</th><th class="n">Taux</th></tr></thead><tbody>
+    {% for d, a in moins_rentables %}
+      <tr><td><a href="{% url 'dossier' d.pk %}?annee={{ annee }}">{{ d.nom|truncatechars:34 }}</a></td><td class="n">{{ a.honoraires|euros }}</td><td class="n">{{ a.heures|heures }}</td><td class="n">{% include "pilotage/_taux.html" %}</td></tr>
+    {% empty %}<tr><td colspan="4" class="note">—</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  <div class="carte">
+    <h2>Temps passé sans honoraires facturés</h2>
+    <table><thead><tr><th>Dossier</th><th class="n">Heures</th><th class="n">Honoraires</th></tr></thead><tbody>
+    {% for d, a in sans_honoraires %}
+      <tr><td><a href="{% url 'dossier' d.pk %}?annee={{ annee }}">{{ d.nom|truncatechars:34 }}</a></td><td class="n">{{ a.heures|heures }}</td><td class="n">{{ a.honoraires|euros }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="note">—</td></tr>{% endfor %}
+    </tbody></table>
+    <p class="note">Souvent un forfait facturé plus tard dans l'année ou à la clôture : à relire en fin d'exercice.</p>
+  </div>
+</div>
+
+<p class="note">Marge sur coût salarial direct : frais de structure non déduits. Coût horaire = coût employeur proratisé sur les mois déposés ÷ heures productives. Calcul en cumul annuel car la facturation est trimestrielle ou annuelle.</p>
+{% endblock %}

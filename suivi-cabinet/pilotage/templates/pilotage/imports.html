@@ -1,0 +1,62 @@
+{% extends "pilotage/base.html" %}
+{% load format %}
+{% block titre %}Imports — Suivi cabinet{% endblock %}
+{% block contenu %}
+<h1>Imports</h1>
+<p class="sous-titre">Les fichiers ne sont pas conservés : seules les lignes lues sont enregistrées, après contrôle des totaux.</p>
+
+<div class="grille deux">
+  <div class="carte">
+    <h2>{% if associe %}Journal des temps{% else %}Déposer mes temps du mois{% endif %}</h2>
+    <p class="note">Quadra BUREAU → Journal des Temps <strong>résumé</strong>, un collaborateur, une période (idéalement un mois), export Excel.
+    Redéposer la même période remplace l'import précédent.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <input type="hidden" name="sorte" value="temps">
+      <input type="file" name="fichier" accept=".xlsx" required> <button>Importer</button>
+    </form>
+  </div>
+  {% if associe %}
+  <div class="carte">
+    <h2>Journal des ventes</h2>
+    <p class="note">Quadra Gestion Interne → Journal des ventes en euros, une structure, une période (mois), export Excel.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <input type="hidden" name="sorte" value="facturation">
+      <input type="file" name="fichier" accept=".xlsx" required> <button>Importer</button>
+    </form>
+  </div>
+  <div class="carte">
+    <h2>Liste des dossiers et responsables</h2>
+    <p class="note">Téléchargez le <a href="{% url 'modele_dossiers' %}">modèle Excel prérempli</a>, complétez responsables et paramètres fiscaux, puis réimportez-le.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      <input type="hidden" name="sorte" value="dossiers">
+      <input type="file" name="fichier" accept=".xlsx" required> <button>Importer</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+<div class="carte">
+  <h2>Temps déposés</h2>
+  <table><thead><tr><th>Collaborateur</th><th>Période</th><th class="n">Heures</th><th>Fichier</th><th>Déposé le</th><th></th></tr></thead><tbody>
+  {% for i in imports_temps %}
+    <tr><td>{{ i.collaborateur }}</td><td>{{ i.date_debut|date:"d/m/Y" }} → {{ i.date_fin|date:"d/m/Y" }}</td><td class="n">{{ i.total_controle|heures }}</td>
+    <td class="note">{{ i.nom_fichier|truncatechars:30 }}</td><td>{{ i.importe_le|date:"d/m/Y H:i" }}{% if i.importe_par %} <span class="note">par {{ i.importe_par }}</span>{% endif %}</td>
+    <td><form method="post" action="{% url 'import_supprimer' 'temps' i.pk %}" onsubmit="return confirm('Supprimer cet import et toutes ses lignes ?')">{% csrf_token %}<button class="second petit">Supprimer</button></form></td></tr>
+  {% empty %}<tr><td colspan="6" class="note">Aucun import.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+{% if associe %}
+<div class="carte">
+  <h2>Facturation importée</h2>
+  <table><thead><tr><th>Structure</th><th>Période</th><th class="n">Honoraires HT</th><th class="n">Débours</th><th>Déposé le</th><th></th></tr></thead><tbody>
+  {% for i in imports_factu %}
+    <tr><td>{{ i.structure }}</td><td>{{ i.date_debut|date:"m/Y" }}{% if i.date_debut|date:"m/Y" != i.date_fin|date:"m/Y" %} → {{ i.date_fin|date:"m/Y" }}{% endif %}</td>
+    <td class="n">{{ i.total_honoraires_controle|euros2 }}</td><td class="n">{{ i.total_autres_controle|euros2 }}</td>
+    <td>{{ i.importe_le|date:"d/m/Y H:i" }}</td>
+    <td><form method="post" action="{% url 'import_supprimer' 'facturation' i.pk %}" onsubmit="return confirm('Supprimer cet import et toutes ses lignes ?')">{% csrf_token %}<button class="second petit">Supprimer</button></form></td></tr>
+  {% empty %}<tr><td colspan="6" class="note">Aucun import.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "pilotage/base.html" %}
+{% load format %}
+{% block titre %}{{ d.nom }} — Suivi cabinet{% endblock %}
+{% block contenu %}
+<div class="entete">
+  <div><h1>{{ d.nom }}</h1>
+  <p class="sous-titre">Dossier {{ d.code }}{% if d.responsable %} · responsable : {{ d.responsable }}{% endif %}{% if d.forme_juridique %} · {{ d.forme_juridique }}{% endif %}{% if d.imposition %} · {{ d.get_imposition_display }}{% endif %}{% if d.regime_tva %} · TVA : {{ d.get_regime_tva_display }}{% endif %} · clôture {{ d.cloture_jour|stringformat:"02d" }}/{{ d.cloture_mois|stringformat:"02d" }}</p></div>
+  <div style="display:flex;gap:12px">{% if associe %}<a href="{% url 'admin:pilotage_dossier_change' d.pk %}">Modifier la fiche</a>{% endif %}{% include "pilotage/_annee.html" %}</div>
+</div>
+
+{% with a=agg %}
+<div class="grille kpis">
+  <div class="kpi"><div class="lib">Honoraires {{ annee }}</div><div class="val">{{ a.honoraires|euros }}</div></div>
+  <div class="kpi"><div class="lib">Heures</div><div class="val">{{ a.heures|heures }}</div></div>
+  <div class="kpi"><div class="lib">Prix horaire</div><div class="val">{{ a.prix_horaire|euros }}</div></div>
+  <div class="kpi"><div class="lib">Coût imputé</div><div class="val">{% if a.cout_incomplet %}—{% else %}{{ a.cout|euros }}{% endif %}</div></div>
+  <div class="kpi"><div class="lib">Marge</div><div class="val">{% include "pilotage/_marge.html" %}</div><div class="det">{% include "pilotage/_taux.html" %}</div></div>
+</div>
+{% endwith %}
+
+<div class="grille deux">
+  <div class="carte">
+    <h2>Heures par mission</h2>
+    <table><thead><tr><th>Mission</th><th class="n">Heures</th></tr></thead><tbody>
+    {% for m, h in par_mission %}<tr><td>{{ m }}</td><td class="n">{{ h|heures }}</td></tr>
+    {% empty %}<tr><td colspan="2" class="note">Aucun temps.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  {% if associe %}
+  <div class="carte">
+    <h2>Heures par collaborateur</h2>
+    <table><thead><tr><th>Collaborateur</th><th class="n">Heures</th><th class="n">Coût horaire</th></tr></thead><tbody>
+    {% for c, h, t in par_collab %}<tr><td>{{ c }}</td><td class="n">{{ h|heures }}</td><td class="n">{{ t|euros2 }}</td></tr>
+    {% empty %}<tr><td colspan="3" class="note">Aucun temps.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+  {% endif %}
+</div>
+
+<div class="carte">
+  <h2>Factures {{ annee }}</h2>
+  <table><thead><tr><th>Date</th><th>Facture</th><th>Article</th><th>Libellé</th><th>Mission</th><th class="n">HT honoraires</th></tr></thead><tbody>
+  {% for f in factures %}
+    <tr><td>{{ f.date|date:"d/m/Y" }}</td><td>{{ f.numero_facture }}</td><td>{{ f.article }}</td><td>{{ f.libelle|truncatechars:40 }}</td>
+    <td>{{ f.compte.mission|default:"—" }}</td><td class="n">{{ f.montant_ht|euros2 }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="note">Aucune facture importée pour {{ annee }}.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+
+<div class="carte">
+  <h2>Échéances {{ annee }}</h2>
+  <table><thead><tr><th>Date limite</th><th>Obligation</th><th>Période</th><th>Statut</th></tr></thead><tbody>
+  {% for e in echeances %}<tr><td>{{ e.date_limite|date:"d/m/Y" }}</td><td>{{ e.type_obligation }}</td><td>{{ e.periode }}</td><td>{{ e.get_statut_display }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="note">Aucune échéance générée (renseignez le régime fiscal du dossier).</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% endblock %}

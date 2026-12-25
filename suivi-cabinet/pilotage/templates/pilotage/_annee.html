@@ -1,0 +1,7 @@
+<form method="get" class="inline">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  <label for="annee" class="note">Année</label>
+  <select name="annee" id="annee" onchange="this.form.submit()">
+    {% for a in annees %}<option value="{{ a }}" {% if a == annee %}selected{% endif %}>{{ a }}</option>{% endfor %}
+  </select>
+</form>

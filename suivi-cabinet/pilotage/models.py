@@ -137,11 +137,13 @@ class Dossier(models.Model):
     TVA_RN_MENSUEL = "rn_mensuel"
     TVA_RN_TRIMESTRIEL = "rn_trimestriel"
     TVA_RSI = "rsi"
+    TVA_RSA = "rsa"
     REGIMES_TVA = [
         (TVA_AUCUNE, "Non redevable / franchise"),
         (TVA_RN_MENSUEL, "Réel normal mensuel (CA3)"),
         (TVA_RN_TRIMESTRIEL, "Réel normal trimestriel (CA3)"),
         (TVA_RSI, "Réel simplifié (CA12)"),
+        (TVA_RSA, "Simplifié agricole (CA12A)"),
     ]
     IS = "is"
     IR = "ir"

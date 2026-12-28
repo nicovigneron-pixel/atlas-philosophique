@@ -11,7 +11,7 @@ MISSIONS = [
 ]
 CODES_TACHES = [
     ("01", "SAISIE", "COMPTA"),
-    ("02", "SECRETARIAT", "INTERNE"),
+    ("02", "SECRETARIAT", "COMPTA"),  # sur un dossier interne, reste interne
     ("05", "JURIDIQUE", "JURIDIQUE"),
     ("06", "DEPLACEMENT", "COMPTA"),
     ("07", "GESTION DOSSIER CLIENT", "COMPTA"),

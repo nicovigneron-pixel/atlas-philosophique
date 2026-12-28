@@ -37,8 +37,9 @@ Une fois par an : renseigner le coût employeur de chaque collaborateur, puis
 - **Honoraires** : HT honoraires des factures de la période, hors comptes
   « exclus du CA » (débours 467…), avoirs déduits.
 - **Heures productives** : heures sur un dossier client (non interne) avec un
-  code tâche dont la mission n'est pas interne (08 gestion interne,
-  02 secrétariat, R12 formation par défaut).
+  code tâche dont la mission n'est pas interne (08 gestion interne et
+  R12 formation par défaut). Le secrétariat (02) compte pour le dossier sur
+  lequel il est pointé ; sur un dossier interne du cabinet, il reste interne.
 - **Coût horaire** : coût employeur annuel × (mois déposés / 12) ÷ heures
   productives. Tout le coût salarial est réparti sur les heures facturables.
 - **Marge** = honoraires − Σ heures × coût horaire. C'est une *marge sur coût

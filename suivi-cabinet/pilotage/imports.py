@@ -162,13 +162,15 @@ def importer_facturation(fichier, nom_fichier, utilisateur):
 
 COLONNES_DOSSIERS = [
     "Code", "Nom", "Responsable (initiales)", "Forme juridique", "Régime TVA",
-    "Imposition (IS/IR)", "Clôture (JJ/MM)", "CFE (O/N)", "Jour échéance TVA",
+    "Imposition (IS/IR)", "Clôture (JJ/MM)", "CFE (O/N)", "Jour échéance TVA", "Interne (O/N)",
 ]
 REGIMES_TVA_SAISIE = {
     "": "", "aucune": Dossier.TVA_AUCUNE, "franchise": Dossier.TVA_AUCUNE, "non redevable": Dossier.TVA_AUCUNE,
     "rn mensuel": Dossier.TVA_RN_MENSUEL, "mensuel": Dossier.TVA_RN_MENSUEL,
     "rn trimestriel": Dossier.TVA_RN_TRIMESTRIEL, "trimestriel": Dossier.TVA_RN_TRIMESTRIEL,
+    "mini-réel": Dossier.TVA_RN_MENSUEL, "mini réel": Dossier.TVA_RN_MENSUEL,
     "rsi": Dossier.TVA_RSI, "ca12": Dossier.TVA_RSI, "simplifié": Dossier.TVA_RSI,
+    "rsa": Dossier.TVA_RSA, "ca12a": Dossier.TVA_RSA, "ca12 agricole": Dossier.TVA_RSA, "agricole": Dossier.TVA_RSA,
 }
 
 
@@ -200,7 +202,7 @@ def importer_dossiers(fichier):
     erreurs = []
     for n, r in enumerate(lignes[1:], start=2):
         r = list(r) + [None] * len(COLONNES_DOSSIERS)
-        code, nom, resp, forme, tva, impot, cloture, cfe, jour_tva = (_txt(v) for v in r[: len(COLONNES_DOSSIERS)])
+        code, nom, resp, forme, tva, impot, cloture, cfe, jour_tva, interne = (_txt(v) for v in r[: len(COLONNES_DOSSIERS)])
         if not code:
             continue
         if code.isdigit() and len(code) < 6:
@@ -240,6 +242,8 @@ def importer_dossiers(fichier):
                 d.jour_echeance_tva = max(1, min(31, int(float(jour_tva))))
             except ValueError:
                 erreurs.append(f"Ligne {n} : jour d'échéance TVA « {jour_tva} » invalide.")
+        if interne:
+            d.interne = interne.upper().startswith("O")
         d.save()
         crees += cree
         maj += not cree

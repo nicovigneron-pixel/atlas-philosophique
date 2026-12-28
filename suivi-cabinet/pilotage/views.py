@@ -372,15 +372,16 @@ def modele_dossiers(request):
         c.font = Font(bold=True)
     libelles_tva = {
         Dossier.TVA_AUCUNE: "Franchise", Dossier.TVA_RN_MENSUEL: "RN mensuel",
-        Dossier.TVA_RN_TRIMESTRIEL: "RN trimestriel", Dossier.TVA_RSI: "RSI",
+        Dossier.TVA_RN_TRIMESTRIEL: "RN trimestriel", Dossier.TVA_RSI: "RSI", Dossier.TVA_RSA: "RSA",
     }
-    for d in Dossier.objects.filter(interne=False).select_related("responsable"):
+    for d in Dossier.objects.select_related("responsable"):
         ws.append([
             d.code, d.nom, d.responsable.initiales if d.responsable else "", d.forme_juridique,
             libelles_tva.get(d.regime_tva, ""), d.imposition.upper(),
             f"{d.cloture_jour:02d}/{d.cloture_mois:02d}", "O" if d.soumis_cfe else "N", d.jour_echeance_tva,
+            "O" if d.interne else "N",
         ])
-    for col, largeur in zip("ABCDEFGHI", (10, 40, 22, 16, 16, 18, 15, 10, 18)):
+    for col, largeur in zip("ABCDEFGHIJ", (10, 40, 22, 16, 16, 18, 15, 10, 18, 13)):
         ws.column_dimensions[col].width = largeur
     for cell in ws["A"][1:]:
         cell.number_format = "@"  # garder les zéros initiaux des codes
@@ -388,11 +389,12 @@ def modele_dossiers(request):
     for ligne in [
         ["Colonne", "Valeurs acceptées"],
         ["Responsable", "Initiales Quadra du collaborateur (ex. CD)"],
-        ["Régime TVA", "Franchise, RN mensuel, RN trimestriel, RSI"],
+        ["Régime TVA", "Franchise, RN mensuel, RN trimestriel, RSI (CA12), RSA (CA12 agricole)"],
         ["Imposition", "IS ou IR"],
         ["Clôture", "JJ/MM, ex. 31/12"],
         ["CFE", "O ou N"],
         ["Jour échéance TVA", "Jour du mois fixé par la DGFiP (15 à 24), 15 par défaut"],
+        ["Interne", "O pour les dossiers des structures du cabinet (leurs temps sont des temps internes)"],
         ["", "Une cellule vide ne modifie pas l'information déjà enregistrée."],
     ]:
         aide.append(ligne)

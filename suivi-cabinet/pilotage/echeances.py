@@ -13,6 +13,9 @@ Règles appliquées :
 - TVA réel simplifié (CA12) : exercice calendaire → 2e jour ouvré suivant le
   1er mai ; sinon dans les 3 mois de la clôture (CGI, art. 287, 3).
   Acomptes en juillet et décembre, au jour fixé pour le dossier.
+- TVA simplifié agricole (CA12A, CGI art. 1693 bis) : déclaration annuelle à
+  la même date que la CA12 (À VÉRIFIER) ; les acomptes ne sont pas générés
+  (leur calendrier propre au régime agricole reste à paramétrer).
 - IS : acomptes les 15 mars, 15 juin, 15 septembre et 15 décembre ; solde le 15
   du 4e mois suivant la clôture (15 mai pour une clôture au 31/12)
   (CGI, art. 1668). Les acomptes ne sont pas dus si l'IS de référence est
@@ -127,7 +130,7 @@ def echeances_theoriques(dossier, annee):
         libelle_ex = f"Exercice clos le {clot:%d/%m/%Y}"
         cloture_31_12 = (dossier.cloture_mois, dossier.cloture_jour) == (12, 31)
 
-        if dossier.regime_tva == Dossier.TVA_RSI:
+        if dossier.regime_tva in (Dossier.TVA_RSI, Dossier.TVA_RSA):
             d = deuxieme_jour_ouvre_apres_1er_mai(a_clot + 1) if cloture_31_12 else report_jour_ouvre(_plus_mois(clot, 3))
             res.append(("TVA_CA12", libelle_ex, d))
 

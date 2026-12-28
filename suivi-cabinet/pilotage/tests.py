@@ -7,7 +7,7 @@ from django.test import TestCase
 from . import fabrique
 from .calculs import Rentabilite
 from .echeances import deuxieme_jour_ouvre_apres_1er_mai, echeances_theoriques, generer_echeances
-from .imports import importer_facturation, importer_temps
+from .imports import COLONNES_DOSSIERS, importer_dossiers, importer_facturation, importer_temps
 from .models import Collaborateur, CoutCollaborateur, Dossier, Echeance, LigneTemps, Structure
 from .quadra import ErreurExport, lire_journal_temps, lire_journal_ventes
 
@@ -110,6 +110,24 @@ class ImportTests(Base):
             importer_facturation(ventes(), "v.xlsx", self.u_assoc)
 
 
+class ImportDossiersTests(Base):
+    def test_colonnes_et_regimes(self):
+        from openpyxl import Workbook
+        import io
+        wb = Workbook(); ws = wb.active
+        ws.append(COLONNES_DOSSIERS)
+        ws.append(["17", "Cabinet B", "TT", "SA", "RN mensuel", "IS", "31/12", "O", 19, "O"])
+        ws.append(["000555", "GAEC du Pré", "", "GAEC", "CA12 agricole", "IR", "30/09", "N", "", ""])
+        buf = io.BytesIO(); wb.save(buf); buf.seek(0)
+        crees, maj, erreurs = importer_dossiers(buf)
+        self.assertEqual((crees, erreurs), (2, []))
+        b = Dossier.objects.get(code="000017")  # zéros initiaux rétablis
+        self.assertTrue(b.interne)
+        self.assertEqual(b.responsable, self.collab)
+        g = Dossier.objects.get(code="000555")
+        self.assertEqual((g.regime_tva, g.cloture_jour, g.cloture_mois, g.interne), (Dossier.TVA_RSA, 30, 9, False))
+
+
 class RentabiliteTests(Base):
     def test_calcul(self):
         CoutCollaborateur.objects.create(collaborateur=self.collab, annee=2026, cout_employeur_annuel=D("48000"))
@@ -130,6 +148,15 @@ class RentabiliteTests(Base):
         self.assertAlmostEqual(float(a.marge), 1300 - 12.5 * 4000 / 14, places=6)
         self.assertEqual(r.par_mission["Juridique"].honoraires, D("900"))
         self.assertEqual(r.par_mission["Juridique"].heures, D("1.5"))
+
+    def test_secretariat_sur_dossier_client_est_productif(self):
+        CoutCollaborateur.objects.create(collaborateur=self.collab, annee=2026, cout_employeur_annuel=D("12000"))
+        importer_temps(temps(dossiers=[
+            ("000010", "CLIENTA", "CLIENT A", [("02", "SECRETARIAT", 2)]),
+            ("900001", "CABINET", "CABINET", [("02", "SECRETARIAT", 3)]),
+        ]), "t.xlsx", self.u_collab)
+        p = Rentabilite(2026).profils[self.collab.id]
+        self.assertEqual((p.heures_totales, p.heures_productives), (D("5"), D("2")))
 
     def test_cout_manquant(self):
         importer_temps(temps(), "t.xlsx", self.u_collab)
@@ -160,6 +187,13 @@ class EcheancesTests(TestCase):
         e = {(c, p): dl for c, p, dl in echeances_theoriques(d, 2026)}
         self.assertEqual(e[("LIASSE", "Exercice clos le 30/06/2026")], date(2026, 9, 30))
         self.assertEqual(e[("IS_SOLDE", "Exercice clos le 30/06/2026")], date(2026, 10, 15))
+
+    def test_ca12_agricole(self):
+        d = Dossier.objects.create(code="4", nom="GAEC", forme_juridique="GAEC", imposition=Dossier.IR,
+                                   regime_tva=Dossier.TVA_RSA, soumis_cfe=False)
+        codes = [c for c, _, _ in echeances_theoriques(d, 2026)]
+        self.assertIn("TVA_CA12", codes)
+        self.assertNotIn("TVA_ACOMPTE_RSI", codes)
 
     def test_generation_idempotente(self):
         d = Dossier.objects.create(code="3", nom="Z", imposition=Dossier.IR, regime_tva=Dossier.TVA_RSI)
